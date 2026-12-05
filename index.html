@@ -106,6 +106,23 @@ const centavos = v => Math.round(Number(String(v).replace(',', '.')) * 100) || 0
 function whats(tel, texto) { let n = String(tel || '').replace(/\D/g, ''); if (!n) return null; if (!n.startsWith('55')) n = '55' + n; return `https://wa.me/${n}?text=${encodeURIComponent(texto)}`; }
 function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 
+// ================= instalar =================
+let pedidoInstalar = null;
+const instalado = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const ehIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+const naoChrome = /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/i.test(navigator.userAgent);
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; if (tela === 'inicio') desenhar(); });
+addEventListener('appinstalled', () => { pedidoInstalar = null; toast('App instalado! Abra pelo ícone na tela inicial.'); desenhar(); });
+function cartaoInstalar() {
+  if (instalado()) return '';
+  const passos = ehIOS ? 'No <b>Safari</b>, toque em <b>Compartilhar</b> (quadrado com seta) e depois em <b>Adicionar à Tela de Início</b>.'
+    : naoChrome ? 'Este link abriu dentro de outro aplicativo. Toque nos <b>três pontinhos</b> e em <b>Abrir no Chrome</b> (ou no navegador). Lá, use o botão Instalar.'
+    : 'No <b>Chrome</b>, toque nos <b>três pontinhos</b> no canto de cima e em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b> → <b>Instalar</b>).';
+  return `<div class="card" style="border-color:var(--pri);background:var(--pri-claro)"><h2 style="color:var(--pri)">Instale no celular</h2>
+    <p style="margin:0 0 10px">Instalado, o app ganha ícone, abre sem internet e protege melhor os seus dados.</p>
+    ${pedidoInstalar ? '<button id="instalar" style="width:100%">Instalar app</button>' : `<p class="peq" style="margin:0">${passos}</p>`}</div>`;
+}
+
 // ================= dados =================
 const PADRAO = () => ({
   config: { negocio: '', telefone: '', pix: '', servicos: [{ id: 's1', nome: 'Personal presencial', preco: 300 }, { id: 's2', nome: 'Consultoria online', preco: 150 }],
@@ -206,6 +223,7 @@ function tInicio() {
       <span class="peq mudo">${new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })}</span></div>
     ${!D.alunos.lista.length ? `<div class="card"><h2>Comece por aqui</h2><p class="mudo" style="margin-top:0">Cadastre um aluno e faça a primeira venda, ou veja o app com dados de exemplo.</p>
       <div class="acoes" style="justify-content:flex-start"><button id="ex-dados" class="sec">Ver com dados de exemplo</button><button id="novo-al">+ Novo aluno</button></div></div>` : ''}
+    ${cartaoInstalar()}
     <div class="kpis">
       <div class="kpi forte"><span class="peq mudo">Recebido no mês</span><b class="num">${brl(recMes)}</b><span class="peq mudo">hoje: ${brl(recHoje)}</span></div>
       <div class="kpi"><span class="peq mudo">A receber</span><b class="num">${brl(pend.reduce((s, p) => s + p.valor, 0))}</b><span class="peq mudo">${pend.length} pendente(s)</span></div>
@@ -225,6 +243,7 @@ function tInicio() {
 ligar.inicio = () => {
   const A = $('#app');
   A.querySelector('#ex-dados')?.addEventListener('click', carregarExemplo);
+  A.querySelector('#instalar')?.addEventListener('click', async () => { if (!pedidoInstalar) return; pedidoInstalar.prompt(); const r = await pedidoInstalar.userChoice.catch(() => null); if (r?.outcome === 'accepted') pedidoInstalar = null; desenhar(); });
   A.querySelector('#novo-al')?.addEventListener('click', () => modalAluno(null));
   A.querySelectorAll('[data-ficha]').forEach(b => b.onclick = e => { e.preventDefault(); ir('ficha', b.dataset.ficha); });
   A.querySelectorAll('[data-renovar]').forEach(b => b.onclick = () => ir('venda', { alunoId: b.dataset.renovar }));
