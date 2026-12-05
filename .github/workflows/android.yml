@@ -43,6 +43,7 @@ jobs:
         run: |
           mkdir -p www
           cp ../index.html ../manifest.webmanifest ../icone-*.png www/
+          cp -r ../vendor www/
           npx cap add android
           npx @capacitor/assets generate --android --assetPath assets || echo "ícones padrão"
           npx cap sync android

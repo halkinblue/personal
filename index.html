@@ -510,12 +510,77 @@ function textoTreino(t) {
     + Object.entries(porDiv).map(([dv, l]) => `\n*Treino ${dv}*\n` + l.map((i, k) => `${k + 1}. ${i.exNome}${i.s || i.r ? ` — ${i.s || ''}${i.s && i.r ? 'x' : ''}${i.r || ''}` : ''}${i.c ? ` — ${i.c}` : ''}${i.d ? ` — descanso ${i.d}` : ''}${i.o ? ` (${i.o})` : ''}`).join('\n')).join('\n')
     + (t.obs ? `\n\nObservações: ${t.obs}` : '') + `\n\nBom treino!${D.config.negocio ? `\n${D.config.negocio}` : ''}`;
 }
+// ---------- PDF do treino (ficha para imprimir ou mandar) ----------
+let libPdf = null;
+function carregarPdf() {
+  if (libPdf) return libPdf;
+  const js = src => new Promise((ok, erro) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = () => erro(new Error('não carregou ' + src)); document.head.appendChild(sc); });
+  libPdf = js('vendor/jspdf.umd.min.js').then(() => js('vendor/jspdf.plugin.autotable.min.js')).catch(e => { libPdf = null; throw e; });
+  return libPdf;
+}
+const latin = v => String(v ?? '').replace(/[—–]/g, '-').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/…/g, '...').replace(/[^\x00-\xFF]/g, '');
+const nomeArquivo = t => ('Treino ' + (aluno(t.alunoId)?.nome || '') + ' ' + t.nome).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ._-]/g, '').trim().replace(/\s+/g, '-').slice(0, 80) + '.pdf';
+async function pdfTreino(t) {
+  await carregarPdf();
+  const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const W = doc.internal.pageSize.getWidth(), M = 14, AZUL = [36, 72, 216], a = aluno(t.alunoId);
+  doc.setFillColor(...AZUL); doc.rect(0, 0, W, 24, 'F');
+  doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text(latin(D.config.negocio || 'Personal'), M, 11);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text('Ficha de treino' + (D.config.telefone ? '  |  WhatsApp ' + latin(D.config.telefone) : ''), M, 18);
+  doc.setTextColor(20, 24, 33); doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text(latin(t.nome), M, 36);
+  let y = 43; doc.setFontSize(10.5);
+  const info = [['Aluno', a?.nome], ['Objetivo', t.objetivo], ['Início', t.modelo ? '' : br(t.inicio)], ['Trocar em', t.modelo ? '' : br(t.troca)]].filter(([, v]) => v && v !== '—');
+  info.forEach(([r, v], i) => { const x = M + (i % 2) * ((W - 2 * M) / 2), yy = y + Math.floor(i / 2) * 6; doc.setFont('helvetica', 'bold'); doc.text(r + ':', x, yy); const lw = doc.getTextWidth(r + ':') + 2; doc.setFont('helvetica', 'normal'); doc.text(latin(v), x + lw, yy); });
+  y += Math.ceil(info.length / 2) * 6 + 3;
+  const porDiv = {}; t.itens.forEach(i => (porDiv[i.div] = porDiv[i.div] || []).push(i));
+  for (const [dv, l] of Object.entries(porDiv)) {
+    if (y > 260) { doc.addPage(); y = 18; }
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(...AZUL); doc.text('Treino ' + dv, M, y); doc.setTextColor(20, 24, 33);
+    window.autoTable(doc, {
+      startY: y + 2, margin: { left: M, right: M }, theme: 'grid',
+      head: [['#', 'Exercício', 'Séries', 'Repetições', 'Carga', 'Descanso', 'Observação']],
+      body: l.map((i, k) => [k + 1, latin(i.exNome), latin(i.s), latin(i.r), latin(i.c), latin(i.d), latin(i.o)]),
+      styles: { font: 'helvetica', fontSize: 10, cellPadding: 2.2, lineColor: [210, 215, 225], lineWidth: 0.2, textColor: [20, 24, 33], valign: 'middle' },
+      headStyles: { fillColor: AZUL, textColor: 255, fontStyle: 'bold' },
+      alternateRowStyles: { fillColor: [244, 246, 251] },
+      columnStyles: { 0: { cellWidth: 8, halign: 'center' }, 1: { cellWidth: 50, fontStyle: 'bold' }, 2: { cellWidth: 16, halign: 'center' }, 3: { cellWidth: 23, halign: 'center' }, 4: { cellWidth: 20, halign: 'center' }, 5: { cellWidth: 23, halign: 'center' } }
+    });
+    y = doc.lastAutoTable.finalY + 9;
+  }
+  if (t.obs) {
+    const linhas = doc.splitTextToSize(latin(t.obs), W - 2 * M - 8);
+    if (y + 10 + linhas.length * 5 > 280) { doc.addPage(); y = 18; }
+    doc.setDrawColor(210, 215, 225); doc.setFillColor(244, 246, 251); doc.roundedRect(M, y - 5, W - 2 * M, 9 + linhas.length * 5, 2, 2, 'FD');
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.text('Observações', M + 4, y + 0.5);
+    doc.setFont('helvetica', 'normal'); doc.text(linhas, M + 4, y + 6);
+  }
+  const n = doc.getNumberOfPages();
+  for (let p = 1; p <= n; p++) { doc.setPage(p); doc.setFontSize(8.5); doc.setTextColor(110, 117, 130); doc.text('Bom treino!  Gerado em ' + br(hoje()), M, 290); doc.text(`Página ${p} de ${n}`, W - M, 290, { align: 'right' }); }
+  return doc;
+}
+async function acaoPdf(t, modo) {
+  toast('Gerando o PDF…');
+  try {
+    const doc = await pdfTreino(t), nome = nomeArquivo(t);
+    if (NATIVO) {
+      const w = await PL('Filesystem').writeFile({ path: nome, data: doc.output('datauristring').split(',')[1], directory: 'CACHE' });
+      await PL('Share').share({ title: t.nome, files: [w.uri] });
+      return;
+    }
+    const blob = doc.output('blob'), f = new File([blob], nome, { type: 'application/pdf' });
+    if (modo === 'enviar' && navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], title: t.nome }); return; }
+    const u = URL.createObjectURL(blob);
+    if (modo === 'imprimir') { const win = window.open(u, '_blank'); if (!win) location.href = u; setTimeout(() => URL.revokeObjectURL(u), 60000); return; }
+    const el = document.createElement('a'); el.href = u; el.download = nome; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); toast('PDF baixado.');
+  } catch (e) { if (e?.name !== 'AbortError' && !/cancel/i.test(String(e?.message || e))) toast('Não consegui gerar o PDF: ' + (e?.message || e)); }
+}
 function tVerTreino() {
   const t = D.treinos.lista.find(x => x.id === arg); if (!t) return BTVOLTAR + '<div class="vazio">Treino não encontrado.</div>';
   const a = aluno(t.alunoId), porDiv = {}; t.itens.forEach(i => (porDiv[i.div] = porDiv[i.div] || []).push(i));
   const w = a ? whats(a.tel, textoTreino(t)) : null;
   return `${BTVOLTAR}<div class="topo" style="padding-top:8px"><div><h1>${esc(t.nome)}</h1><div class="peq mudo" style="margin-top:4px">${t.modelo ? 'Modelo de treino' : esc(a?.nome)}${t.objetivo ? ` · ${esc(t.objetivo)}` : ''}</div></div>${t.modelo ? '' : treinoValidade(t)}</div>
-    <div class="col2" style="margin-bottom:12px">${w ? `<a class="bt whats" href="${w}" target="_blank" rel="noopener">Enviar no WhatsApp</a>` : '<button class="sec" disabled>Sem WhatsApp</button>'}<button class="sec" id="tcp">Copiar texto</button></div>
+    <div class="col2" style="margin-bottom:10px"><button id="tpdf">${NATIVO ? 'PDF: enviar ou imprimir' : 'Enviar PDF'}</button>${NATIVO ? `<button class="sec" id="tcp">Copiar texto</button>` : '<button class="sec" id="tpdfb">Baixar / imprimir PDF</button>'}</div>
+    <div class="col2" style="margin-bottom:12px">${w ? `<a class="bt whats" href="${w}" target="_blank" rel="noopener">WhatsApp (texto)</a>` : '<button class="sec" disabled>Sem WhatsApp</button>'}${NATIVO ? '' : '<button class="sec" id="tcp">Copiar texto</button>'}</div>
     ${!t.modelo && (t.inicio || t.troca) ? `<div class="card lin"><span class="mudo peq">Início ${br(t.inicio)}</span><span class="peq"><b>Trocar em ${br(t.troca)}</b></span></div>` : ''}
     ${Object.entries(porDiv).map(([dv, l]) => `<div class="card"><h2>Treino ${dv}</h2><table class="tabt"><thead><tr><th>Exercício</th><th>Séries</th><th>Rep.</th><th>Carga</th><th>Desc.</th></tr></thead><tbody>
       ${l.map(i => `<tr><td><b>${esc(i.exNome)}</b>${i.o ? `<div class="peq mudo">${esc(i.o)}</div>` : ''}</td><td class="num">${esc(i.s || '—')}</td><td class="num">${esc(i.r || '—')}</td><td>${esc(i.c || '—')}</td><td>${esc(i.d || '—')}</td></tr>`).join('')}</tbody></table></div>`).join('')}
@@ -526,6 +591,8 @@ function tVerTreino() {
 ligar.verTreino = () => {
   const t = D.treinos.lista.find(x => x.id === arg); if (!t) return;
   $('#tcp').onclick = () => copiar(textoTreino(t));
+  $('#tpdf').onclick = () => acaoPdf(t, 'enviar');
+  $('#tpdfb')?.addEventListener('click', () => acaoPdf(t, 'baixar'));
   $('#talt').onclick = () => { T = null; ir('editarTreino', { id: t.id }); };
   $('#tcop').onclick = () => { T = null; ir('editarTreino', { copiar: t.id }); };
   $('#tmod')?.addEventListener('click', () => { const m = JSON.parse(JSON.stringify(t)); m.id = uid(); m.modelo = true; m.alunoId = ''; m.criado = hoje(); delete m.inicio; delete m.troca; D.treinos.lista.push(m); salvar('treinos'); toast('Salvo nos modelos.'); });
