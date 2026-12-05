@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.halkinblue.personal",
+  "appName": "Personal",
+  "webDir": "www",
+  "android": { "backgroundColor": "#f2f4f8" },
+  "plugins": {
+    "CapacitorSQLite": { "androidIsEncryption": false }
+  }
+}

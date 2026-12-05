@@ -114,7 +114,7 @@ const naoChrome = /FBAN|FBAV|Instagram|WhatsApp|Line\/|; wv\)/i.test(navigator.u
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; if (tela === 'inicio') desenhar(); });
 addEventListener('appinstalled', () => { pedidoInstalar = null; toast('App instalado! Abra pelo ícone na tela inicial.'); desenhar(); });
 function cartaoInstalar() {
-  if (instalado()) return '';
+  if (instalado() || NATIVO) return '';
   const passos = ehIOS ? 'No <b>Safari</b>, toque em <b>Compartilhar</b> (quadrado com seta) e depois em <b>Adicionar à Tela de Início</b>.'
     : naoChrome ? 'Este link abriu dentro de outro aplicativo. Toque nos <b>três pontinhos</b> e em <b>Abrir no Chrome</b> (ou no navegador). Lá, use o botão Instalar.'
     : 'No <b>Chrome</b>, toque nos <b>três pontinhos</b> no canto de cima e em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b> → <b>Instalar</b>).';
@@ -136,27 +136,54 @@ let D = PADRAO(), db = null, uidUser = null, ondeSalva = 'neste aparelho';
 const filas = {}, sujo = new Set();
 function lerLocal() { try { const j = localStorage.getItem('personal-dados'); return j ? JSON.parse(j) : null; } catch { return null; } }
 function gravarLocal() { try { localStorage.setItem('personal-dados', JSON.stringify(D)); } catch {} }
+// ---------- armazenamento ----------
+// App Android: banco SQLite próprio do aplicativo (área privada do app; limpar o navegador não apaga).
+// Navegador: localStorage (pode ser apagado ao limpar os dados do site).
+const NATIVO = !!window.Capacitor?.isNativePlatform?.();
+const PL = n => window.Capacitor?.Plugins?.[n];
+const BANCO = 'personal';
+let sqlOk = false;
+async function abrirBanco() {
+  const S = PL('CapacitorSQLite'); if (!S) throw new Error('plugin SQLite ausente');
+  try { await S.createConnection({ database: BANCO, version: 1, encrypted: false, mode: 'no-encryption', readonly: false }); } catch (e) { /* conexão já existe */ }
+  await S.open({ database: BANCO, readonly: false });
+  await S.execute({ database: BANCO, statements: 'CREATE TABLE IF NOT EXISTS dados (parte TEXT PRIMARY KEY NOT NULL, valor TEXT NOT NULL, atualizado TEXT NOT NULL);', transaction: false, readonly: false });
+  sqlOk = true;
+}
+async function lerBanco() {
+  const r = await PL('CapacitorSQLite').query({ database: BANCO, statement: 'SELECT parte, valor FROM dados', values: [], readonly: false });
+  const out = {}; for (const l of (r.values || [])) if (l && l.parte && l.valor) { try { out[l.parte] = JSON.parse(l.valor); } catch {} }
+  return out;
+}
+async function gravarBanco(p) {
+  await PL('CapacitorSQLite').run({ database: BANCO, statement: 'INSERT OR REPLACE INTO dados (parte, valor, atualizado) VALUES (?, ?, ?)', values: [p, JSON.stringify(D[p]), new Date().toISOString()], transaction: true, readonly: false });
+}
+const pendentes = new Set(); let gravando = false;
 function salvar(...partes) {
-  gravarLocal();
-  if (!db || !uidUser) return;
-  partes.forEach(p => sujo.add(p));
-  clearTimeout(salvar.t); salvar.t = setTimeout(enviar, 700);
+  if (!sqlOk) { gravarLocal(); return; }
+  partes.forEach(p => pendentes.add(p));
+  clearTimeout(salvar.t); salvar.t = setTimeout(descarregar, 250);
 }
-async function enviar() {
-  for (const p of [...sujo]) {
-    if (filas[p]) continue;
-    sujo.delete(p);
-    filas[p] = (async () => {
-      try { await db.doc(`data/users/${uidUser}/${p}`).set(JSON.parse(JSON.stringify(D[p]))); }
-      catch (e) { if (e?.code === 'quota_exceeded' || e?.code === 'invalid_argument') toast('Não consegui salvar na nuvem: ' + (e.message || e.code)); else { sujo.add(p); setTimeout(enviar, 3000); } }
-      finally { filas[p] = null; if (sujo.size) enviar(); }
-    })();
-  }
+async function descarregar() {
+  if (gravando) return; gravando = true;
+  try { while (pendentes.size) { const p = [...pendentes][0]; pendentes.delete(p); try { await gravarBanco(p); } catch (e) { pendentes.add(p); toast('Erro ao salvar no banco: ' + (e.message || e)); await new Promise(r => setTimeout(r, 2000)); } } }
+  finally { gravando = false; }
 }
+document.addEventListener('visibilitychange', () => { if (document.hidden && sqlOk) { clearTimeout(salvar.t); descarregar(); } });
 async function conectar() {
+  if (NATIVO) {
+    try {
+      await abrirBanco();
+      const salvo = await lerBanco();
+      ondeSalva = 'no banco do aplicativo (SQLite)';
+      if (Object.keys(salvo).length) D = { ...PADRAO(), ...salvo };
+      else { const loc = lerLocal(); if (loc) D = { ...PADRAO(), ...loc }; PARTES.forEach(p => pendentes.add(p)); descarregar(); }
+      desenhar(); return;
+    } catch (e) { toast('Não consegui abrir o banco do app; usando o armazenamento do aparelho.'); }
+  }
   const loc = lerLocal(); if (loc) { D = { ...PADRAO(), ...loc }; desenhar(); }
   try { if (navigator.storage?.persist) await navigator.storage.persist(); } catch {}
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (!NATIVO && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
 // ================= regras =================
@@ -534,7 +561,7 @@ function tMais() {
       <button class="sec" id="padd" style="width:100%">+ Plano</button></div><button id="psal" style="width:100%">Salvar preços e planos</button>`;
   if (abaMais === 'exercicios') { const pg = {}; D.exercicios.lista.forEach(e => (pg[e.grupo] = pg[e.grupo] || []).push(e));
     corpo = `<button id="exnovo" style="width:100%;margin-bottom:12px">+ Exercício novo</button>${Object.entries(pg).map(([g, l]) => `<div class="card"><h2>${esc(g)}</h2>${l.sort((x, y) => x.nome.localeCompare(y.nome)).map(e => `<div class="item"><div class="meio">${esc(e.nome)}</div><button class="fan" data-exe="${e.id}">Alterar</button></div>`).join('')}</div>`).join('')}`; }
-  if (abaMais === 'backup') corpo = `<div class="card"><h2>Seus dados</h2><p class="mudo" style="margin-top:0">Seus dados ficam <b>só neste aparelho</b>. Faça uma cópia de segurança de vez em quando e guarde no Google Drive: se trocar ou perder o celular, é ela que traz tudo de volta.${D.config.ultimoBackup ? ` Última cópia: ${br(D.config.ultimoBackup)}.` : ''}</p>
+  if (abaMais === 'backup') corpo = `<div class="card"><h2>Seus dados</h2><p class="mudo" style="margin-top:0">Seus dados ficam <b>${NATIVO ? 'no banco do aplicativo, neste celular' : 'só neste aparelho'}</b>. Faça uma cópia de segurança de vez em quando e guarde no Google Drive: se trocar ou perder o celular, é ela que traz tudo de volta.${D.config.ultimoBackup ? ` Última cópia: ${br(D.config.ultimoBackup)}.` : ''}</p>
       <div class="col2"><button id="bshare">Enviar para o Drive</button><button class="sec" id="bbaixar">Baixar cópia</button></div>
       <label for="barq">Restaurar uma cópia</label><input id="barq" type="file" accept="application/json,.json"></div>
     <div class="card"><h2>Começar de novo</h2><div class="col2"><button class="sec" id="bex">Dados de exemplo</button><button class="perigo" id="bzera">Apagar tudo</button></div></div>`;
@@ -555,8 +582,15 @@ ligar.mais = () => {
   g('#exnovo')?.addEventListener('click', () => modalExercicio(null, desenhar));
   A.querySelectorAll('[data-exe]').forEach(b => b.onclick = () => modalExercicio(D.exercicios.lista.find(e => e.id === b.dataset.exe), desenhar));
   const arquivoBackup = () => new File([JSON.stringify({ formato: 'personal-backup', criado: new Date().toISOString(), dados: D })], `personal-backup-${hoje()}.json`, { type: 'application/json' });
-  g('#bbaixar')?.addEventListener('click', () => { const f = arquivoBackup(), u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); D.config.ultimoBackup = hoje(); salvar('config'); toast('Cópia baixada.'); });
-  g('#bshare')?.addEventListener('click', async () => { const f = arquivoBackup(); try { if (!navigator.canShare?.({ files: [f] })) throw 0; await navigator.share({ files: [f], title: 'Cópia de segurança' }); D.config.ultimoBackup = hoje(); salvar('config'); } catch (e) { if (e?.name !== 'AbortError') toast('Este aparelho não compartilha arquivos. Use "Baixar".'); } });
+  const compartilharNativo = async () => {
+    const FS = PL('Filesystem'), SH = PL('Share'); const f = arquivoBackup();
+    const w = await FS.writeFile({ path: f.name, data: await f.text(), directory: 'CACHE', encoding: 'utf8' });
+    await SH.share({ title: 'Cópia de segurança', files: [w.uri] });
+    D.config.ultimoBackup = hoje(); salvar('config');
+  };
+  if (NATIVO) { g('#bbaixar')?.remove(); g('#bshare')?.addEventListener('click', () => compartilharNativo().catch(e => { if (!/cancel/i.test(String(e?.message || e))) toast('Não consegui compartilhar: ' + (e?.message || e)); })); }
+  else g('#bbaixar')?.addEventListener('click', () => { const f = arquivoBackup(), u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); D.config.ultimoBackup = hoje(); salvar('config'); toast('Cópia baixada.'); });
+  if (!NATIVO) g('#bshare')?.addEventListener('click', async () => { const f = arquivoBackup(); try { if (!navigator.canShare?.({ files: [f] })) throw 0; await navigator.share({ files: [f], title: 'Cópia de segurança' }); D.config.ultimoBackup = hoje(); salvar('config'); } catch (e) { if (e?.name !== 'AbortError') toast('Este aparelho não compartilha arquivos. Use "Baixar".'); } });
   g('#barq')?.addEventListener('change', e => {
     const f = e.target.files[0]; if (!f) return; const r = new FileReader();
     r.onload = () => { try { const j = JSON.parse(r.result); if (j.formato !== 'personal-backup' || !j.dados) throw 0;
