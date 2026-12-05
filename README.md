@@ -1,0 +1,13 @@
+# Personal: vendas e treinos
+
+App para personal trainer usar no celular: alunos, vendas de planos, cobrança pelo WhatsApp, recibos e treinos (com modelos).
+
+- Funciona **sem internet** depois de aberto uma vez.
+- Os dados ficam **só no aparelho**. Faça cópias de segurança em **Mais → Dados** e guarde no Google Drive.
+
+## Instalar no celular
+
+- **Android (Chrome):** abra o endereço do app, toque nos três pontinhos e em **Instalar app** (ou "Adicionar à tela inicial").
+- **iPhone (Safari):** abra o endereço, toque em **Compartilhar** e em **Adicionar à Tela de Início**.
+
+Versão de teste.
