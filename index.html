@@ -70,7 +70,7 @@ label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
 .fundo{position:fixed;inset:0;background:rgba(10,12,18,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20}
 .folha{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 .acoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:30;max-width:90vw}
+.toast-bt{background:none;color:var(--bg);text-decoration:underline;min-height:32px;padding:4px 0 4px 14px;font-size:14px}.toast{display:flex;align-items:center;gap:4px;position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:30;max-width:90vw}
 pre.msg{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;font:14px/1.45 Manrope,system-ui,sans-serif;margin:0}
 .aviso{background:var(--laranja-claro);color:var(--laranja);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;margin-bottom:12px}
 </style>
@@ -104,7 +104,12 @@ const ini = n => String(n || '?').trim().split(/\s+/).filter(p => p.length > 2).
 const primeiro = n => String(n || '').trim().split(/\s+/)[0];
 const centavos = v => Math.round(Number(String(v).replace(',', '.')) * 100) || 0;
 function whats(tel, texto) { let n = String(tel || '').replace(/\D/g, ''); if (!n) return null; if (!n.startsWith('55')) n = '55' + n; return `https://wa.me/${n}?text=${encodeURIComponent(texto)}`; }
-function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+function toast(m, acao) {
+  document.querySelectorAll('.toast').forEach(x => x.remove());
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = m;
+  if (acao) { const b = document.createElement('button'); b.textContent = acao.rotulo; b.className = 'toast-bt'; b.onclick = () => { t.remove(); acao.fn(); }; t.appendChild(b); }
+  document.body.appendChild(t); setTimeout(() => t.remove(), acao ? 8000 : 2600);
+}
 
 // ================= instalar =================
 let pedidoInstalar = null;
@@ -134,8 +139,24 @@ const PADRAO = () => ({
 const PARTES = ['config', 'alunos', 'financeiro', 'treinos', 'exercicios'];
 let D = PADRAO(), db = null, uidUser = null, ondeSalva = 'neste aparelho';
 const filas = {}, sujo = new Set();
+const limpo = () => Object.fromEntries(PARTES.map(k => [k, JSON.parse(JSON.stringify(D[k]))]));
+let ANTES = null; // { quando, motivo, dados }
+function lerAntesLocal() { try { const j = localStorage.getItem('personal-antes'); return j ? JSON.parse(j) : null; } catch { return null; } }
+async function gravarAntes() {
+  try { if (ANTES) localStorage.setItem('personal-antes', JSON.stringify(ANTES)); else localStorage.removeItem('personal-antes'); } catch {}
+  if (sqlOk) { try {
+    if (ANTES) await PL('CapacitorSQLite').run({ database: BANCO, statement: 'INSERT OR REPLACE INTO dados (parte, valor, atualizado) VALUES (?, ?, ?)', values: ['__antes', JSON.stringify(ANTES), new Date().toISOString()], transaction: true, readonly: false });
+    else await PL('CapacitorSQLite').run({ database: BANCO, statement: "DELETE FROM dados WHERE parte = '__antes'", values: [], transaction: true, readonly: false });
+  } catch {} }
+}
+function guardarAntes(motivo) { ANTES = { quando: new Date().toISOString(), motivo, dados: limpo() }; gravarAntes(); }
+function desfazerAntes() {
+  if (!ANTES) return;
+  D = { ...PADRAO(), ...ANTES.dados }; ANTES = null; gravarAntes(); salvar(...PARTES); gravarLocal();
+  toast('Dados de antes recuperados.'); ir('inicio', null, false);
+}
 function lerLocal() { try { const j = localStorage.getItem('personal-dados'); return j ? JSON.parse(j) : null; } catch { return null; } }
-function gravarLocal() { try { localStorage.setItem('personal-dados', JSON.stringify(D)); } catch {} }
+function gravarLocal() { try { localStorage.setItem('personal-dados', JSON.stringify(limpo())); } catch {} }
 // ---------- armazenamento ----------
 // App Android: banco SQLite próprio do aplicativo (área privada do app; limpar o navegador não apaga).
 // Navegador: localStorage (pode ser apagado ao limpar os dados do site).
@@ -176,11 +197,14 @@ async function conectar() {
       await abrirBanco();
       const salvo = await lerBanco();
       ondeSalva = 'no banco do aplicativo (SQLite)';
+      if (salvo.__antes) { ANTES = salvo.__antes; delete salvo.__antes; }
+      PARTES.forEach(k => { if (!(k in salvo)) delete salvo[k]; }); Object.keys(salvo).forEach(k => { if (!PARTES.includes(k)) delete salvo[k]; });
       if (Object.keys(salvo).length) D = { ...PADRAO(), ...salvo };
       else { const loc = lerLocal(); if (loc) D = { ...PADRAO(), ...loc }; PARTES.forEach(p => pendentes.add(p)); descarregar(); }
       desenhar(); return;
     } catch (e) { toast('Não consegui abrir o banco do app; usando o armazenamento do aparelho.'); }
   }
+  ANTES = lerAntesLocal();
   const loc = lerLocal(); if (loc) { D = { ...PADRAO(), ...loc }; desenhar(); }
   try { if (navigator.storage?.persist) await navigator.storage.persist(); } catch {}
   if (!NATIVO && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -324,8 +348,8 @@ function tFicha() {
       ${x ? `<div class="lin" style="margin-top:6px"><span class="mudo peq">Plano atual</span><span>${esc(x.s.servicoNome)} · ${esc(x.s.planoNome)}</span></div>` : ''}
       ${a.obs ? `<p class="peq" style="margin:10px 0 0"><b>Obs.:</b> ${esc(a.obs)}</p>` : ''}</div>
     <div class="card"><h2>Treinos</h2>${trs.length ? trs.map(t => `<div class="item" data-vt="${t.id}" style="cursor:pointer"><div class="meio"><b>${esc(t.nome)}</b><span class="peq mudo">${[...new Set(t.itens.map(i => i.div))].join(' ')} · ${t.itens.length} exercício(s)${t.troca ? ` · trocar em ${br(t.troca)}` : ''}</span></div>${treinoValidade(t)}</div>`).join('') : '<div class="vazio">Nenhum treino ainda.</div>'}</div>
-    <div class="card"><h2>Pagamentos</h2>${pags.length ? pags.map(p => `<div class="item"><div class="meio"><b>${esc(p.desc)}</b><span class="peq mudo">${p.situacao === 'pago' ? `${br(p.data)} · ${esc(p.forma)}` : 'pendente'}</span></div><b class="num">${brl(p.valor)}</b>
-      ${p.situacao === 'pago' ? `<button class="fan" data-recibo="${p.id}">Recibo</button>` : `<button class="sec" data-receber="${p.id}" style="padding:9px 12px">Recebi</button>`}</div>`).join('') : '<div class="vazio">Nenhum pagamento.</div>'}</div>`;
+    <div class="card"><h2>Vendas e pagamentos</h2><p class="peq mudo" style="margin:-4px 0 4px">Toque numa venda para ver recibo, corrigir ou cancelar.</p>${pags.length ? pags.map(p => `<div class="item" data-pag="${p.id}" style="cursor:pointer;${p.situacao === 'cancelado' ? 'opacity:.6' : ''}"><div class="meio"><b>${esc(p.desc)}</b><span class="peq mudo">${p.situacao === 'pago' ? `${br(p.data)} · ${esc(p.forma)}` : p.situacao === 'cancelado' ? `cancelada em ${br(p.canceladoEm)}${p.motivoCancel ? ' · ' + esc(p.motivoCancel) : ''}` : 'pendente'}</span></div>
+      <b class="num" style="${p.situacao === 'cancelado' ? 'text-decoration:line-through' : ''}">${brl(p.valor)}</b>${p.situacao === 'pendente' ? `<button class="sec" data-receber="${p.id}" style="padding:9px 12px">Recebi</button>` : `<span class="mudo">›</span>`}</div>`).join('') : '<div class="vazio">Nenhuma venda.</div>'}</div>`;
 }
 ligar.ficha = () => {
   const a = aluno(arg); if (!a) return;
@@ -333,8 +357,8 @@ ligar.ficha = () => {
   $('#vender').onclick = () => ir('venda', { alunoId: a.id });
   $('#treinar').onclick = () => ir('editarTreino', { alunoId: a.id });
   $('#app').querySelectorAll('[data-vt]').forEach(el => el.onclick = () => ir('verTreino', el.dataset.vt));
-  $('#app').querySelectorAll('[data-recibo]').forEach(b => b.onclick = () => modalRecibo(b.dataset.recibo));
-  $('#app').querySelectorAll('[data-receber]').forEach(b => b.onclick = () => modalReceber(b.dataset.receber));
+  $('#app').querySelectorAll('[data-receber]').forEach(b => b.onclick = e => { e.stopPropagation(); modalReceber(b.dataset.receber); });
+  $('#app').querySelectorAll('[data-pag]').forEach(el => el.onclick = () => modalPagamento(el.dataset.pag));
 };
 
 // ================= Venda =================
@@ -404,17 +428,59 @@ ligar.venda = () => {
     }
     const p = { id: uid(), alunoId: a.id, assinaturaId, desc, valor: total, situacao: V.pago ? 'pago' : 'pendente', forma: V.pago ? V.forma : '', data: V.pago ? V.data : '', venc: hoje() };
     D.financeiro.pagamentos.push(p); salvar('financeiro');
-    V = null; toast('Venda registrada!');
+    V = null; toast('Venda registrada!', { rotulo: 'Desfazer', fn: () => { const ps = D.financeiro.pagamentos.find(x => x.id === p.id); if (ps) { ps.situacaoAntes = ps.situacao; ps.situacao = 'cancelado'; ps.canceladoEm = hoje(); ps.motivoCancel = 'desfeita logo após a venda'; } const sa = D.financeiro.assinaturas.find(x => x.id === assinaturaId); if (sa) sa.cancelada = true; salvar('financeiro'); fechar(); desenhar(); toast('Venda desfeita.'); } });
     if (p.situacao === 'pago') { ir('ficha', a.id); modalRecibo(p.id); } else ir('ficha', a.id);
   };
 };
-function modalReceber(pid) {
+function modalReceber(pid, corrigir = false) {
   const p = D.financeiro.pagamentos.find(x => x.id === pid); if (!p) return;
-  folha(`<h2>Receber ${brl(p.valor)}</h2><p class="mudo" style="margin-top:0">${esc(aluno(p.alunoId)?.nome)} · ${esc(p.desc)}</p>
-    <div class="col2"><div><label for="rf">Forma</label><select id="rf">${D.config.formas.map(f => `<option>${esc(f)}</option>`).join('')}</select></div><div><label for="rd">Data</label><input id="rd" type="date" value="${hoje()}"></div></div>
+  folha(`<h2>${corrigir ? 'Corrigir recebimento' : 'Receber ' + brl(p.valor)}</h2><p class="mudo" style="margin-top:0">${esc(aluno(p.alunoId)?.nome)} · ${esc(p.desc)}</p>
+    <div class="col2"><div><label for="rf">Forma</label><select id="rf">${D.config.formas.map(f => `<option ${f === p.forma ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select></div><div><label for="rd">Data</label><input id="rd" type="date" value="${corrigir && p.data ? p.data : hoje()}"></div></div>
     <div class="acoes"><button class="sec" data-fechar>Cancelar</button><button id="ok">Confirmar</button></div>`, f => {
-    f.querySelector('#ok').onclick = () => { p.situacao = 'pago'; p.forma = f.querySelector('#rf').value; p.data = f.querySelector('#rd').value || hoje(); salvar('financeiro'); fechar(); toast('Recebido!'); desenhar(); modalRecibo(p.id); };
+    f.querySelector('#ok').onclick = () => { p.situacao = 'pago'; p.forma = f.querySelector('#rf').value; p.data = f.querySelector('#rd').value || hoje(); salvar('financeiro'); fechar(); desenhar();
+      if (corrigir) { toast('Recebimento corrigido.'); return; }
+      toast('Recebido!', { rotulo: 'Desfazer', fn: () => { p.situacao = 'pendente'; p.forma = ''; p.data = ''; salvar('financeiro'); desenhar(); } }); modalRecibo(p.id); };
   });
+}
+function modalPagamento(pid) {
+  const p = D.financeiro.pagamentos.find(x => x.id === pid); if (!p) return;
+  const s = p.assinaturaId ? D.financeiro.assinaturas.find(x => x.id === p.assinaturaId) : null;
+  const st = p.situacao === 'pago' ? '<span class="etq e-ok">recebido</span>' : p.situacao === 'pendente' ? '<span class="etq e-al">pendente</span>' : '<span class="etq e-ne">cancelada</span>';
+  folha(`<div class="lin"><h2 style="margin:0">${brl(p.valor)}</h2>${st}</div>
+    <p class="mudo" style="margin:6px 0 0">${esc(aluno(p.alunoId)?.nome)} · ${esc(p.desc)}</p>
+    ${p.situacao === 'pago' ? `<p class="peq" style="margin:6px 0 0">Recebido em ${br(p.data)} · ${esc(p.forma)}</p>` : ''}
+    ${p.situacao === 'cancelado' ? `<p class="peq" style="margin:6px 0 0">Cancelada em ${br(p.canceladoEm)}${p.motivoCancel ? ` · motivo: ${esc(p.motivoCancel)}` : ''}</p>` : ''}
+    <div style="display:grid;gap:8px;margin-top:16px">
+      ${p.situacao === 'pago' ? '<button id="pr">Recibo</button><button class="sec" id="pc">Corrigir forma ou data</button><button class="sec" id="pv">Não recebi: voltar para pendente</button>' : ''}
+      ${p.situacao === 'pendente' ? '<button id="prec">Recebi</button>' : ''}
+      ${p.situacao === 'cancelado' ? '<button class="sec" id="pre">Desfazer o cancelamento</button>' : `<button class="perigo" id="pcan">Cancelar esta venda</button>`}
+      <button class="sec" data-fechar>Fechar</button></div>`, f => {
+    const q = id => f.querySelector(id);
+    q('#pr')?.addEventListener('click', () => modalRecibo(p.id));
+    q('#prec')?.addEventListener('click', () => modalReceber(p.id));
+    q('#pc')?.addEventListener('click', () => modalReceber(p.id, true));
+    q('#pv')?.addEventListener('click', () => confirmar('Voltar para pendente?', 'O valor sai do recebido e volta para "a receber".', 'Voltar para pendente', () => {
+      const antes = { forma: p.forma, data: p.data }; p.situacao = 'pendente'; p.forma = ''; p.data = ''; salvar('financeiro'); desenhar();
+      toast('Voltou para pendente.', { rotulo: 'Desfazer', fn: () => { p.situacao = 'pago'; Object.assign(p, antes); salvar('financeiro'); desenhar(); } });
+    }, false));
+    q('#pcan')?.addEventListener('click', () => folha(`<h2>Cancelar esta venda?</h2><p class="mudo" style="margin-top:0">${esc(p.desc)} · ${brl(p.valor)}</p>
+      <p class="peq">O valor sai do caixa${s ? ' e o plano do aluno deixa de valer (o vencimento volta a ser o do plano anterior)' : ''}. A venda fica na lista como cancelada e dá para desfazer depois.</p>
+      <label for="pmot">Motivo (opcional)</label><input id="pmot" placeholder="ex.: lançada errada, aluno desistiu">
+      <div class="acoes"><button class="sec" data-fechar>Voltar</button><button class="perigo" id="pok">Cancelar venda</button></div>`, g => {
+      g.querySelector('#pok').onclick = () => {
+        p.situacaoAntes = p.situacao; p.situacao = 'cancelado'; p.canceladoEm = hoje(); p.motivoCancel = g.querySelector('#pmot').value.trim();
+        if (s) s.cancelada = true;
+        salvar('financeiro'); fechar(); desenhar();
+        toast('Venda cancelada.', { rotulo: 'Desfazer', fn: () => desfazerCancelamento(p) });
+      };
+    }));
+    q('#pre')?.addEventListener('click', () => { desfazerCancelamento(p); fechar(); });
+  });
+}
+function desfazerCancelamento(p) {
+  p.situacao = p.situacaoAntes || (p.data ? 'pago' : 'pendente'); delete p.situacaoAntes; delete p.canceladoEm; delete p.motivoCancel;
+  const s = p.assinaturaId ? D.financeiro.assinaturas.find(x => x.id === p.assinaturaId) : null; if (s) delete s.cancelada;
+  salvar('financeiro'); desenhar(); toast('Venda reativada.');
 }
 function modalRecibo(pid) {
   const p = D.financeiro.pagamentos.find(x => x.id === pid); if (!p) return; const a = aluno(p.alunoId);
@@ -596,7 +662,7 @@ ligar.verTreino = () => {
   $('#talt').onclick = () => { T = null; ir('editarTreino', { id: t.id }); };
   $('#tcop').onclick = () => { T = null; ir('editarTreino', { copiar: t.id }); };
   $('#tmod')?.addEventListener('click', () => { const m = JSON.parse(JSON.stringify(t)); m.id = uid(); m.modelo = true; m.alunoId = ''; m.criado = hoje(); delete m.inicio; delete m.troca; D.treinos.lista.push(m); salvar('treinos'); toast('Salvo nos modelos.'); });
-  $('#tapa').onclick = () => confirmar('Apagar este treino?', 'Não dá para desfazer.', 'Apagar', () => { D.treinos.lista = D.treinos.lista.filter(x => x.id !== t.id); salvar('treinos'); toast('Treino apagado.'); voltar(); });
+  $('#tapa').onclick = () => confirmar('Apagar este treino?', 'Logo depois ainda dá para desfazer.', 'Apagar', () => { const k = D.treinos.lista.indexOf(t); D.treinos.lista.splice(k, 1); salvar('treinos'); voltar(); toast('Treino apagado.', { rotulo: 'Desfazer', fn: () => { D.treinos.lista.splice(k, 0, t); salvar('treinos'); desenhar(); } }); });
 };
 function modalExercicio(e, depois) {
   const grupos = [...new Set(['Peito', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Pernas', 'Glúteos', 'Abdômen', 'Funcional', 'Cardio', 'Mobilidade', 'Outros', ...D.exercicios.lista.map(x => x.grupo)])];
@@ -609,7 +675,7 @@ function modalExercicio(e, depois) {
       if (e) { e.nome = nome; e.grupo = f.querySelector('#eg').value; } else D.exercicios.lista.push({ id: uid(), nome, grupo: f.querySelector('#eg').value });
       salvar('exercicios'); fechar(); toast('Exercício salvo.'); depois && depois();
     };
-    f.querySelector('#eap')?.addEventListener('click', () => { D.exercicios.lista = D.exercicios.lista.filter(x => x !== e); salvar('exercicios'); fechar(); toast('Exercício apagado (os treinos antigos guardam o nome).'); depois && depois(); });
+    f.querySelector('#eap')?.addEventListener('click', () => { const k = D.exercicios.lista.indexOf(e); D.exercicios.lista.splice(k, 1); salvar('exercicios'); fechar(); depois && depois(); toast('Exercício apagado.', { rotulo: 'Desfazer', fn: () => { D.exercicios.lista.splice(k, 0, e); salvar('exercicios'); desenhar(); } }); });
   });
 }
 
@@ -631,6 +697,8 @@ function tMais() {
   if (abaMais === 'backup') corpo = `<div class="card"><h2>Seus dados</h2><p class="mudo" style="margin-top:0">Seus dados ficam <b>${NATIVO ? 'no banco do aplicativo, neste celular' : 'só neste aparelho'}</b>. Faça uma cópia de segurança de vez em quando e guarde no Google Drive: se trocar ou perder o celular, é ela que traz tudo de volta.${D.config.ultimoBackup ? ` Última cópia: ${br(D.config.ultimoBackup)}.` : ''}</p>
       <div class="col2"><button id="bshare">Enviar para o Drive</button><button class="sec" id="bbaixar">Baixar cópia</button></div>
       <label for="barq">Restaurar uma cópia</label><input id="barq" type="file" accept="application/json,.json"></div>
+    ${ANTES ? `<div class="card" style="border-color:var(--laranja)"><h2>Voltar atrás</h2><p class="mudo" style="margin-top:0">Guardei como estavam os dados antes de <b>${esc(ANTES.motivo)}</b> (${new Date(ANTES.quando).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}).</p>
+      <div class="col2"><button id="bdesf">Voltar ao que era antes</button><button class="sec" id="bdesc">Descartar</button></div></div>` : ''}
     <div class="card"><h2>Começar de novo</h2><div class="col2"><button class="sec" id="bex">Dados de exemplo</button><button class="perigo" id="bzera">Apagar tudo</button></div></div>`;
   return `<div class="topo"><h1>Mais</h1></div><div class="abas">${aba('negocio', 'Meu negócio')}${aba('precos', 'Preços e planos')}${aba('exercicios', 'Exercícios')}${aba('backup', 'Dados')}</div>${corpo}`;
 }
@@ -661,12 +729,14 @@ ligar.mais = () => {
   g('#barq')?.addEventListener('change', e => {
     const f = e.target.files[0]; if (!f) return; const r = new FileReader();
     r.onload = () => { try { const j = JSON.parse(r.result); if (j.formato !== 'personal-backup' || !j.dados) throw 0;
-      confirmar('Restaurar esta cópia?', 'Os dados de agora serão trocados pelos da cópia.', 'Restaurar', () => { D = { ...PADRAO(), ...j.dados }; salvar(...PARTES); toast('Cópia restaurada.'); ir('inicio', null, false); }, false);
+      confirmar('Restaurar esta cópia?', 'Os dados de agora serão trocados pelos da cópia. Se precisar, dá para voltar atrás em Mais → Dados.', 'Restaurar', () => { guardarAntes('restaurar uma cópia'); D = { ...PADRAO(), ...j.dados }; salvar(...PARTES); toast('Cópia restaurada.'); ir('inicio', null, false); }, false);
     } catch { toast('Esse arquivo não é uma cópia deste app.'); } };
     r.readAsText(f);
   });
-  g('#bex')?.addEventListener('click', () => confirmar('Carregar dados de exemplo?', 'Os dados de agora serão trocados por alunos e vendas fictícios.', 'Carregar', carregarExemplo));
-  g('#bzera')?.addEventListener('click', () => confirmar('Apagar tudo?', 'Alunos, vendas e treinos serão apagados. Não dá para desfazer.', 'Apagar tudo', () => { D = PADRAO(); salvar(...PARTES); toast('Tudo apagado.'); ir('inicio', null, false); }));
+  g('#bdesf')?.addEventListener('click', () => confirmar('Voltar ao que era antes?', 'Os dados de agora serão trocados pelos que estavam antes de ' + esc(ANTES.motivo) + '.', 'Voltar', desfazerAntes, false));
+  g('#bdesc')?.addEventListener('click', () => { ANTES = null; gravarAntes(); desenhar(); toast('Descartado.'); });
+  g('#bex')?.addEventListener('click', () => confirmar('Carregar dados de exemplo?', 'Os dados de agora serão trocados por alunos e vendas fictícios. Dá para voltar atrás em Mais → Dados.', 'Carregar', () => { if (D.alunos.lista.length) guardarAntes('carregar dados de exemplo'); carregarExemplo(); }));
+  g('#bzera')?.addEventListener('click', () => confirmar('Apagar tudo?', 'Alunos, vendas e treinos serão apagados. Logo depois ainda dá para voltar atrás em Mais → Dados.', 'Apagar tudo', () => { guardarAntes('apagar tudo'); D = PADRAO(); salvar(...PARTES); toast('Tudo apagado.'); ir('inicio', null, false); }));
 };
 
 // ================= exemplo (fictício) =================
