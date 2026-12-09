@@ -2,6 +2,24 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script>
+// Atualização sem reinstalar (só no app Android): usa a versão das telas baixada do GitHub, se for mais nova.
+// Proteção: se a versão baixada não terminar de abrir, na próxima vez volta para a que veio instalada.
+window.VERSAO_WEB = '2026.12.09.02';
+window.VERSAO_APK_INSTALADA = window.VERSAO_APK_INSTALADA || '__VERSAO_APP__';
+(function () {
+  try {
+    if (!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) return;
+    if (window.__carregado) return;
+    var html = localStorage.getItem('app-html'), v = localStorage.getItem('app-html-versao') || '';
+    if (!html || v <= window.VERSAO_WEB) return;
+    if (localStorage.getItem('app-html-tentativa') === v) { localStorage.removeItem('app-html'); localStorage.removeItem('app-html-versao'); localStorage.removeItem('app-html-tentativa'); return; }
+    localStorage.setItem('app-html-tentativa', v);
+    window.__carregado = true;
+    document.write(html + '<plaintext style="display:none">'); // o resto deste arquivo (versão instalada) fica inerte
+  } catch (e) {}
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Personal: vendas e treinos</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -111,6 +129,40 @@ function toast(m, acao) {
   document.body.appendChild(t); setTimeout(() => t.remove(), acao ? 8000 : 2600);
 }
 
+// ================= versão =================
+const VERSAO_APP = (window.VERSAO_APK_INSTALADA && !window.VERSAO_APK_INSTALADA.startsWith('__')) ? window.VERSAO_APK_INSTALADA : '__VERSAO_APP__'; // número da versão do app instalado (o GitHub preenche ao gerar o .apk)
+const numVersao = v => { const m = String(v || '').match(/(\d+)\.(\d+)\.(\d+)/); return m ? +m[1] * 1e6 + +m[2] * 1e3 + +m[3] : 0; };
+let versaoNova = null;
+async function checarVersao() {
+  if (!NATIVO || VERSAO_APP.startsWith('__')) return;
+  try {
+    const r = await fetch('https://api.github.com/repos/halkinblue/personal/releases/latest', { cache: 'no-store' });
+    if (!r.ok) return; const j = await r.json(); const v = String(j.tag_name || '').replace(/^android-v/, '');
+    if (numVersao(v) > numVersao(VERSAO_APP)) { versaoNova = v; if (tela === 'inicio' || tela === 'mais') desenhar(); }
+  } catch { /* sem internet: tenta na próxima vez */ }
+}
+// atualização das telas pelo GitHub (sem reinstalar)
+const URL_TELAS = 'https://halkinblue.github.io/personal/index.html';
+let telasProntas = null;
+async function buscarTelasNovas(manual) {
+  if (!NATIVO) return false;
+  try {
+    const r = await fetch(URL_TELAS + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return false;
+    const html = await r.text(), m = html.match(/window\.VERSAO_WEB = '([\d.]+)'/);
+    if (!m || !html.includes('function registrarVenda') || html.length < 20000) return false; // arquivo incompleto: ignora
+    const v = m[1];
+    if (v <= (window.VERSAO_WEB || '')) return false;
+    localStorage.setItem('app-html', html); localStorage.setItem('app-html-versao', v); localStorage.removeItem('app-html-tentativa');
+    telasProntas = v;
+    toast('Atualização baixada.', { rotulo: 'Aplicar agora', fn: () => location.reload() });
+    if (tela === 'mais') desenhar();
+    return true;
+  } catch { return false; }
+}
+const LINK_APK = 'https://github.com/halkinblue/personal/releases/latest/download/Personal.apk';
+const cartaoVersaoNova = () => versaoNova ? `<div class="card" style="border-color:var(--ok);background:var(--ok-claro)"><h2 style="color:var(--ok)">Versão nova do app: ${esc(versaoNova)}</h2>
+  <p style="margin:0 0 10px" class="peq">Baixe e instale por cima. Seus dados continuam.</p><a class="bt" href="${LINK_APK}" target="_blank" rel="noopener" style="width:100%">Baixar a versão nova</a></div>` : '';
+
 // ================= instalar =================
 let pedidoInstalar = null;
 const instalado = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -219,6 +271,7 @@ function situacao(alunoId) {
   const d = dias(hoje(), s.venc);
   return { s, d, st: d < 0 ? 'atraso' : d <= 7 ? 'vencendo' : 'emdia' };
 }
+const etqPag = p => p.situacao === 'pago' ? '<span class="etq e-ok">recebido</span>' : p.situacao === 'pendente' ? '<span class="etq e-al">pendente</span>' : '<span class="etq e-ne">cancelada</span>';
 const etqSit = x => !x ? '<span class="etq e-ne">sem plano</span>' : x.st === 'atraso' ? `<span class="etq e-pe">venceu há ${-x.d} dia${x.d === -1 ? '' : 's'}</span>` : x.st === 'vencendo' ? `<span class="etq e-al">${x.d === 0 ? 'vence hoje' : `vence em ${x.d} dia${x.d === 1 ? '' : 's'}`}</span>` : `<span class="etq e-ok">em dia até ${br(x.s.venc)}</span>`;
 function valorPlano(servicoId, planoId) {
   const sv = D.config.servicos.find(s => s.id === servicoId), pl = D.config.planos.find(p => p.id === planoId);
@@ -241,7 +294,7 @@ document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { pilha = 
 const BTVOLTAR = '<button class="voltar" data-voltar>← Voltar</button>';
 function desenhar() {
   document.querySelectorAll('[data-ir]').forEach(b => b.classList.toggle('ativo', b.dataset.ir === tela || (b.dataset.ir === 'alunos' && tela === 'ficha') || (b.dataset.ir === 'treinos' && /treino/.test(tela))));
-  const f = { inicio: tInicio, alunos: tAlunos, ficha: tFicha, venda: tVenda, treinos: tTreinos, verTreino: tVerTreino, editarTreino: tEditarTreino, mais: tMais }[tela] || tInicio;
+  const f = { inicio: tInicio, alunos: tAlunos, ficha: tFicha, venda: tVenda, vendas: tVendas, treinos: tTreinos, verTreino: tVerTreino, editarTreino: tEditarTreino, mais: tMais }[tela] || tInicio;
   $('#app').innerHTML = f();
   $('#app').querySelectorAll('[data-voltar]').forEach(b => b.onclick = voltar);
   ligar[tela]?.();
@@ -269,12 +322,13 @@ function tInicio() {
   const cobrar = alunos().map(a => ({ a, x: situacao(a.id) })).filter(o => o.x && o.x.st !== 'emdia').sort((p, q) => p.x.d - q.x.d);
   const atrasados = cobrar.filter(o => o.x.st === 'atraso').length;
   const trocar = D.treinos.lista.filter(t => !t.modelo && t.situacao !== 'encerrado' && t.troca && dias(h, t.troca) <= 7 && aluno(t.alunoId)?.ativo !== false);
+  const ultimas = [...D.financeiro.pagamentos].sort((p, q) => (q.criado || q.venc).localeCompare(p.criado || p.venc)).slice(0, 5);
   const hr = new Date().getHours();
   return `<div class="topo"><div><div class="marca">${esc(D.config.negocio || 'PERSONAL')}</div><h1>${hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite'}!</h1></div>
       <span class="peq mudo">${new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })}</span></div>
     ${!D.alunos.lista.length ? `<div class="card"><h2>Comece por aqui</h2><p class="mudo" style="margin-top:0">Cadastre um aluno e faça a primeira venda, ou veja o app com dados de exemplo.</p>
       <div class="acoes" style="justify-content:flex-start"><button id="ex-dados" class="sec">Ver com dados de exemplo</button><button id="novo-al">+ Novo aluno</button></div></div>` : ''}
-    ${cartaoInstalar()}
+    ${cartaoVersaoNova()}${cartaoInstalar()}
     <div class="kpis">
       <div class="kpi forte"><span class="peq mudo">Recebido no mês</span><b class="num">${brl(recMes)}</b><span class="peq mudo">hoje: ${brl(recHoje)}</span></div>
       <div class="kpi"><span class="peq mudo">A receber</span><b class="num">${brl(pend.reduce((s, p) => s + p.valor, 0))}</b><span class="peq mudo">${pend.length} pendente(s)</span></div>
@@ -284,9 +338,10 @@ function tInicio() {
     <div class="card"><h2>Para cobrar</h2>
       ${cobrar.length ? cobrar.map(({ a, x }) => { const w = whats(a.tel, textoCobranca(a, x)); return `<div class="item"><span class="av">${esc(ini(a.nome))}</span>
         <div class="meio"><b><a href="#" data-ficha="${a.id}" style="color:inherit;text-decoration:none">${esc(a.nome)}</a></b>${etqSit(x)}</div>
-        ${w ? `<a class="bt whats" href="${w}" target="_blank" rel="noopener" style="padding:9px 12px">Cobrar</a>` : ''}<button class="sec" data-renovar="${a.id}" style="padding:9px 12px">Receber</button></div>`; }).join('')
+        ${w ? `<a class="bt whats" href="${w}" target="_blank" rel="noopener" style="padding:9px 12px">Cobrar</a>` : ''}<button class="sec" data-renovar="${a.id}" style="padding:9px 12px">Renovar</button></div>`; }).join('')
       : '<div class="vazio">Ninguém vencendo nos próximos 7 dias. Tudo em dia!</div>'}</div>
     ${pend.length ? `<div class="card"><h2>Pagamentos pendentes</h2>${pend.map(p => `<div class="item"><div class="meio"><b>${esc(aluno(p.alunoId)?.nome || 'Aluno')}</b><span class="peq mudo">${esc(p.desc)}</span></div><b class="num">${brl(p.valor)}</b><button class="sec" data-receber="${p.id}" style="padding:9px 12px">Recebi</button></div>`).join('')}</div>` : ''}
+    ${ultimas.length ? `<div class="card"><div class="lin"><h2 style="margin:0">Últimas vendas</h2><button class="fan" id="todas-vendas">Ver todas</button></div><p class="peq mudo" style="margin:2px 0 4px">Toque numa venda para corrigir ou cancelar.</p>${ultimas.map(p => `<div class="item" data-pag="${p.id}" style="cursor:pointer;${p.situacao === 'cancelado' ? 'opacity:.6' : ''}"><div class="meio"><b>${esc(aluno(p.alunoId)?.nome || 'Aluno')}</b><span class="peq mudo">${esc(p.desc)}</span></div><div style="text-align:right"><b class="num" style="${p.situacao === 'cancelado' ? 'text-decoration:line-through' : ''}">${brl(p.valor)}</b><br>${etqPag(p)}</div></div>`).join('')}</div>` : ''}
     ${trocar.length ? `<div class="card"><h2>Treinos para trocar</h2>${trocar.map(t => `<div class="item"><div class="meio"><b>${esc(aluno(t.alunoId)?.nome)}</b><span class="peq mudo">${esc(t.nome)}</span></div>${treinoValidade(t)}<button class="fan" data-vt="${t.id}">Abrir</button></div>`).join('')}</div>` : ''}
     ${D.alunos.lista.length && (!D.config.ultimoBackup || dias(D.config.ultimoBackup, h) > 7) ? `<div class="aviso">Faça uma cópia de segurança dos seus dados: menu Mais → Dados.</div>` : ''}
     <p class="peq mudo" style="text-align:center">Dados salvos ${esc(ondeSalva)}.</p>`;
@@ -297,7 +352,9 @@ ligar.inicio = () => {
   A.querySelector('#instalar')?.addEventListener('click', async () => { if (!pedidoInstalar) return; pedidoInstalar.prompt(); const r = await pedidoInstalar.userChoice.catch(() => null); if (r?.outcome === 'accepted') pedidoInstalar = null; desenhar(); });
   A.querySelector('#novo-al')?.addEventListener('click', () => modalAluno(null));
   A.querySelectorAll('[data-ficha]').forEach(b => b.onclick = e => { e.preventDefault(); ir('ficha', b.dataset.ficha); });
-  A.querySelectorAll('[data-renovar]').forEach(b => b.onclick = () => ir('venda', { alunoId: b.dataset.renovar }));
+  A.querySelectorAll('[data-renovar]').forEach(b => b.onclick = () => modalRenovar(b.dataset.renovar));
+  A.querySelectorAll('[data-pag]').forEach(el => el.onclick = () => modalPagamento(el.dataset.pag));
+  A.querySelector('#todas-vendas')?.addEventListener('click', () => ir('vendas'));
   A.querySelectorAll('[data-receber]').forEach(b => b.onclick = () => modalReceber(b.dataset.receber));
   A.querySelectorAll('[data-vt]').forEach(b => b.onclick = () => ir('verTreino', b.dataset.vt));
   A.querySelector('[data-k=treinos]').onclick = () => ir('treinos', null, false);
@@ -342,7 +399,8 @@ function tFicha() {
   const trs = D.treinos.lista.filter(t => t.alunoId === a.id).sort((p, q) => q.criado.localeCompare(p.criado));
   const w = whats(a.tel, `Olá, ${primeiro(a.nome)}!`);
   return `${BTVOLTAR}<div class="topo" style="padding-top:8px"><div><h1>${esc(a.nome)}</h1><div style="margin-top:6px">${etqSit(x)} ${a.ativo === false ? '<span class="etq e-ne">desativado</span>' : ''}</div></div><button class="sec" id="editar">Editar</button></div>
-    <div class="col2" style="margin-bottom:12px"><button id="vender">Nova venda</button><button class="sec" id="treinar">Montar treino</button></div>
+    ${x ? `<div class="col2" style="margin-bottom:10px"><button id="renovar">Renovar igual</button><button class="sec" id="vender">Outra venda</button></div><button class="sec" id="treinar" style="width:100%;margin-bottom:12px">Montar treino</button>`
+      : `<div class="col2" style="margin-bottom:12px"><button id="vender">Nova venda</button><button class="sec" id="treinar">Montar treino</button></div>`}
     <div class="card"><div class="lin"><span class="mudo peq">WhatsApp</span>${w ? `<a href="${w}" target="_blank" rel="noopener" style="color:var(--pri);font-weight:700">${esc(a.tel)}</a>` : '<span class="mudo">—</span>'}</div>
       ${a.nasc ? `<div class="lin" style="margin-top:6px"><span class="mudo peq">Nascimento</span><span>${br(a.nasc)}</span></div>` : ''}
       ${x ? `<div class="lin" style="margin-top:6px"><span class="mudo peq">Plano atual</span><span>${esc(x.s.servicoNome)} · ${esc(x.s.planoNome)}</span></div>` : ''}
@@ -354,7 +412,8 @@ function tFicha() {
 ligar.ficha = () => {
   const a = aluno(arg); if (!a) return;
   $('#editar').onclick = () => modalAluno(a);
-  $('#vender').onclick = () => ir('venda', { alunoId: a.id });
+  $('#vender').onclick = () => { V = null; ir('venda', { alunoId: a.id }); };
+  $('#renovar')?.addEventListener('click', () => modalRenovar(a.id));
   $('#treinar').onclick = () => ir('editarTreino', { alunoId: a.id });
   $('#app').querySelectorAll('[data-vt]').forEach(el => el.onclick = () => ir('verTreino', el.dataset.vt));
   $('#app').querySelectorAll('[data-receber]').forEach(b => b.onclick = e => { e.stopPropagation(); modalReceber(b.dataset.receber); });
@@ -363,6 +422,36 @@ ligar.ficha = () => {
 
 // ================= Venda =================
 let V = null;
+const dataVenda = p => (p.criado || '').slice(0, 10) || p.venc || p.data || '';
+function registrarVenda(o) {
+  const a = aluno(o.alunoId); if (!a) throw new Error('Escolha o aluno.');
+  let desc, total, assinaturaId = null;
+  if (o.tipo === 'plano') {
+    const v = valorPlano(o.servicoId, o.planoId); if (!v.pl) throw new Error('Escolha o serviço e o plano.');
+    const extra = centavos(o.descExtra || 0) / 100;
+    if (extra < 0 || extra > v.total) throw new Error('Desconto extra inválido.');
+    if (extra && !String(o.motivo || '').trim()) throw new Error('Escreva o motivo do desconto extra.');
+    total = Math.round((v.total - extra) * 100) / 100;
+    const sa = { id: uid(), alunoId: a.id, servicoId: v.sv.id, servicoNome: v.sv.nome, planoId: v.pl.id, planoNome: v.pl.nome, meses: v.pl.meses, inicio: o.inicio, venc: somaMeses(o.inicio, v.pl.meses), valor: total, descExtra: extra, motivo: String(o.motivo || '').trim(), criado: hoje() };
+    D.financeiro.assinaturas.push(sa); assinaturaId = sa.id;
+    desc = `${v.sv.nome} — ${v.pl.nome} (${br(sa.inicio)} a ${br(sa.venc)})`;
+  } else {
+    total = centavos(o.avValor) / 100; desc = String(o.avDesc || '').trim();
+    if (!desc) throw new Error('Escreva a descrição da venda.'); if (total <= 0) throw new Error('Informe o valor.');
+  }
+  const pg = { id: uid(), alunoId: a.id, assinaturaId, desc, valor: total, situacao: o.pago ? 'pago' : 'pendente', forma: o.pago ? o.forma : '', data: o.pago ? (o.data || hoje()) : '', venc: hoje(), criado: new Date().toISOString() };
+  D.financeiro.pagamentos.push(pg); salvar('financeiro');
+  return pg;
+}
+function cancelarVenda(pg, motivo) {
+  pg.situacaoAntes = pg.situacao; pg.situacao = 'cancelado'; pg.canceladoEm = hoje(); pg.motivoCancel = motivo || '';
+  const sa = pg.assinaturaId ? D.financeiro.assinaturas.find(x => x.id === pg.assinaturaId) : null; if (sa) sa.cancelada = true;
+  salvar('financeiro');
+}
+function depoisDaVenda(pg) {
+  toast('Venda registrada!', { rotulo: 'Desfazer', fn: () => { cancelarVenda(pg, 'desfeita logo após a venda'); fechar(); desenhar(); toast('Venda desfeita.'); } });
+  if (pg.situacao === 'pago') { ir('ficha', pg.alunoId); modalRecibo(pg.id); } else ir('ficha', pg.alunoId);
+}
 function novaVenda(a) {
   const s = a?.alunoId ? ultimaAssinatura(a.alunoId) : null;
   let inicio = hoje(); if (s && dias(s.venc, hoje()) <= 30) inicio = s.venc; // renovação: continua do vencimento
@@ -383,7 +472,7 @@ function tVenda() {
   const extra = centavos(V.descExtra) / 100;
   const total = V.tipo === 'plano' ? Math.max(0, v.total - extra) : centavos(V.avValor) / 100;
   const venc = V.tipo === 'plano' && v.pl ? somaMeses(V.inicio, v.pl.meses) : null;
-  return `<div class="topo"><h1>Nova venda</h1></div>
+  return `<div class="topo"><h1>Nova venda</h1><button class="sec" id="vlimpa">Limpar</button></div>
     <div class="card"><label for="va" style="margin-top:0">Aluno *</label><div class="lin"><select id="va"><option value="">Escolha o aluno…</option>${alunos().map(a => `<option value="${a.id}" ${a.id === V.alunoId ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</select><button class="sec" id="vnovo" style="flex:none">+ Novo</button></div>
       <label>O que está vendendo</label><div class="seg"><button data-tipo="plano" class="${V.tipo === 'plano' ? 'on' : ''}">Plano</button><button data-tipo="avulsa" class="${V.tipo === 'avulsa' ? 'on' : ''}">Avulsa</button></div>
       ${V.tipo === 'plano' ? `<label for="vs">Serviço</label><select id="vs">${D.config.servicos.map(s => `<option value="${s.id}" ${s.id === V.servicoId ? 'selected' : ''}>${esc(s.nome)} — ${brl(s.preco)}/mês</option>`).join('')}</select>
@@ -410,28 +499,32 @@ ligar.venda = () => {
   ['#vde', '#vav', '#vmo', '#vad'].forEach(id => g(id) && (g(id).oninput = () => { lerCampos(); g('#vres').innerHTML = resumoVenda(); g('#vmo') && (g('#vmo').placeholder = centavos(V.descExtra) ? 'obrigatório' : 'opcional'); }));
   g('#vok').onclick = () => {
     lerCampos();
-    const erro = m => { g('#verro').textContent = m; };
-    const a = aluno(V.alunoId); if (!a) return erro('Escolha o aluno.');
-    let desc, total, assinaturaId = null;
-    if (V.tipo === 'plano') {
-      const v = valorPlano(V.servicoId, V.planoId); if (!v.pl) return erro('Escolha o serviço e o plano.');
-      const extra = centavos(V.descExtra) / 100;
-      if (extra < 0 || extra > v.total) return erro('Desconto extra inválido.');
-      if (extra && !V.motivo.trim()) return erro('Escreva o motivo do desconto extra.');
-      total = Math.round((v.total - extra) * 100) / 100;
-      const s = { id: uid(), alunoId: a.id, servicoId: v.sv.id, servicoNome: v.sv.nome, planoId: v.pl.id, planoNome: v.pl.nome, meses: v.pl.meses, inicio: V.inicio, venc: somaMeses(V.inicio, v.pl.meses), valor: total, descExtra: extra, motivo: V.motivo.trim(), criado: hoje() };
-      D.financeiro.assinaturas.push(s); assinaturaId = s.id;
-      desc = `${v.sv.nome} — ${v.pl.nome} (${br(s.inicio)} a ${br(s.venc)})`;
-    } else {
-      total = centavos(V.avValor) / 100; desc = V.avDesc.trim();
-      if (!desc) return erro('Escreva a descrição da venda.'); if (total <= 0) return erro('Informe o valor.');
-    }
-    const p = { id: uid(), alunoId: a.id, assinaturaId, desc, valor: total, situacao: V.pago ? 'pago' : 'pendente', forma: V.pago ? V.forma : '', data: V.pago ? V.data : '', venc: hoje() };
-    D.financeiro.pagamentos.push(p); salvar('financeiro');
-    V = null; toast('Venda registrada!', { rotulo: 'Desfazer', fn: () => { const ps = D.financeiro.pagamentos.find(x => x.id === p.id); if (ps) { ps.situacaoAntes = ps.situacao; ps.situacao = 'cancelado'; ps.canceladoEm = hoje(); ps.motivoCancel = 'desfeita logo após a venda'; } const sa = D.financeiro.assinaturas.find(x => x.id === assinaturaId); if (sa) sa.cancelada = true; salvar('financeiro'); fechar(); desenhar(); toast('Venda desfeita.'); } });
-    if (p.situacao === 'pago') { ir('ficha', a.id); modalRecibo(p.id); } else ir('ficha', a.id);
+    try { const pg = registrarVenda(V); V = null; depoisDaVenda(pg); }
+    catch (e) { g('#verro').textContent = e.message; }
   };
+  g('#vlimpa').onclick = () => { const antes = V; V = novaVenda(null); arg = null; desenhar(); toast('Venda limpa.', { rotulo: 'Desfazer', fn: () => { V = antes; desenhar(); } }); };
 };
+function modalRenovar(alunoId) {
+  const a = aluno(alunoId), sa = ultimaAssinatura(alunoId);
+  if (!a || !sa) return ir('venda', { alunoId });
+  const v = valorPlano(sa.servicoId, sa.planoId);
+  if (!v.pl || !v.sv) { toast('O serviço ou plano anterior não existe mais. Escolha outro.'); return ir('venda', { alunoId }); }
+  const inicio = dias(sa.venc, hoje()) <= 30 ? sa.venc : hoje(), venc = somaMeses(inicio, v.pl.meses);
+  let pago = true;
+  folha(`<h2>Renovar o plano de ${esc(primeiro(a.nome))}</h2>
+    <div class="resumo" style="margin-top:0"><div class="lin"><span>${esc(v.sv.nome)} · ${esc(v.pl.nome)}</span></div><div class="lin peq"><span>${br(inicio)} a ${br(venc)}</span></div>
+      <div class="lin tot"><span>Total</span><span class="num">${brl(v.total)}</span></div></div>
+    <label>Pagamento</label><div class="seg"><button data-rp="1" class="on">Recebido agora</button><button data-rp="0">Vai pagar depois</button></div>
+    <div class="col2" id="rpf"><div><label for="rnf">Forma</label><select id="rnf">${D.config.formas.map(f => `<option>${esc(f)}</option>`).join('')}</select></div><div><label for="rnd">Data</label><input id="rnd" type="date" value="${hoje()}"></div></div>
+    <div class="acoes"><button class="sec" id="routro">Outro plano</button><button id="rok">Confirmar renovação</button></div>`, f => {
+    f.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { pago = b.dataset.rp === '1'; f.querySelectorAll('[data-rp]').forEach(x => x.classList.toggle('on', x === b)); f.querySelector('#rpf').style.display = pago ? '' : 'none'; });
+    f.querySelector('#routro').onclick = () => { fechar(); V = null; ir('venda', { alunoId }); };
+    f.querySelector('#rok').onclick = () => {
+      try { const pg = registrarVenda({ alunoId, tipo: 'plano', servicoId: sa.servicoId, planoId: sa.planoId, inicio, pago, forma: f.querySelector('#rnf').value, data: f.querySelector('#rnd').value || hoje() }); fechar(); depoisDaVenda(pg); }
+      catch (e) { toast(e.message); }
+    };
+  });
+}
 function modalReceber(pid, corrigir = false) {
   const p = D.financeiro.pagamentos.find(x => x.id === pid); if (!p) return;
   folha(`<h2>${corrigir ? 'Corrigir recebimento' : 'Receber ' + brl(p.valor)}</h2><p class="mudo" style="margin-top:0">${esc(aluno(p.alunoId)?.nome)} · ${esc(p.desc)}</p>
@@ -453,10 +546,12 @@ function modalPagamento(pid) {
     <div style="display:grid;gap:8px;margin-top:16px">
       ${p.situacao === 'pago' ? '<button id="pr">Recibo</button><button class="sec" id="pc">Corrigir forma ou data</button><button class="sec" id="pv">Não recebi: voltar para pendente</button>' : ''}
       ${p.situacao === 'pendente' ? '<button id="prec">Recebi</button>' : ''}
+      ${p.situacao !== 'cancelado' ? `<button class="sec" id="pcv">Corrigir venda (${s ? 'plano, datas ou valor' : 'descrição ou valor'})</button>` : ''}
       ${p.situacao === 'cancelado' ? '<button class="sec" id="pre">Desfazer o cancelamento</button>' : `<button class="perigo" id="pcan">Cancelar esta venda</button>`}
       <button class="sec" data-fechar>Fechar</button></div>`, f => {
     const q = id => f.querySelector(id);
     q('#pr')?.addEventListener('click', () => modalRecibo(p.id));
+    q('#pcv')?.addEventListener('click', () => modalCorrigirVenda(p.id));
     q('#prec')?.addEventListener('click', () => modalReceber(p.id));
     q('#pc')?.addEventListener('click', () => modalReceber(p.id, true));
     q('#pv')?.addEventListener('click', () => confirmar('Voltar para pendente?', 'O valor sai do recebido e volta para "a receber".', 'Voltar para pendente', () => {
@@ -468,13 +563,44 @@ function modalPagamento(pid) {
       <label for="pmot">Motivo (opcional)</label><input id="pmot" placeholder="ex.: lançada errada, aluno desistiu">
       <div class="acoes"><button class="sec" data-fechar>Voltar</button><button class="perigo" id="pok">Cancelar venda</button></div>`, g => {
       g.querySelector('#pok').onclick = () => {
-        p.situacaoAntes = p.situacao; p.situacao = 'cancelado'; p.canceladoEm = hoje(); p.motivoCancel = g.querySelector('#pmot').value.trim();
-        if (s) s.cancelada = true;
-        salvar('financeiro'); fechar(); desenhar();
+        cancelarVenda(p, g.querySelector('#pmot').value.trim()); fechar(); desenhar();
         toast('Venda cancelada.', { rotulo: 'Desfazer', fn: () => desfazerCancelamento(p) });
       };
     }));
     q('#pre')?.addEventListener('click', () => { desfazerCancelamento(p); fechar(); });
+  });
+}
+function modalCorrigirVenda(pid) {
+  const p = D.financeiro.pagamentos.find(x => x.id === pid); if (!p) return;
+  const sa = p.assinaturaId ? D.financeiro.assinaturas.find(x => x.id === p.assinaturaId) : null;
+  const vtab = () => { const v = valorPlano($('#cs').value, $('#cp').value); return { ...v, venc: v.pl ? somaMeses($('#ci').value || sa.inicio, v.pl.meses) : '' }; };
+  folha(`<h2>Corrigir venda</h2><p class="mudo" style="margin-top:0">${esc(aluno(p.alunoId)?.nome)}</p>
+    ${sa ? `<label for="cs">Serviço</label><select id="cs">${D.config.servicos.map(x => `<option value="${x.id}" ${x.id === sa.servicoId ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}${D.config.servicos.some(x => x.id === sa.servicoId) ? '' : `<option value="${esc(sa.servicoId)}" selected>${esc(sa.servicoNome)}</option>`}</select>
+      <label for="cp">Plano</label><select id="cp">${D.config.planos.map(x => `<option value="${x.id}" ${x.id === sa.planoId ? 'selected' : ''}>${esc(x.nome)} (${x.meses} ${x.meses > 1 ? 'meses' : 'mês'})</option>`).join('')}${D.config.planos.some(x => x.id === sa.planoId) ? '' : `<option value="${esc(sa.planoId)}" selected>${esc(sa.planoNome)}</option>`}</select>
+      <div class="col2"><div><label for="ci">Início</label><input id="ci" type="date" value="${esc(sa.inicio)}"></div><div><label>Vence em</label><input id="cvv" disabled></div></div>`
+      : `<label for="cd">Descrição</label><input id="cd" value="${esc(p.desc)}">`}
+    <label for="cval">Valor (R$)</label><input id="cval" inputmode="decimal" value="${String(p.valor.toFixed(2)).replace('.', ',')}">
+    ${sa ? '<p class="peq mudo" id="ctab" style="margin:6px 0 0"></p>' : ''}
+    <label for="cmot">Motivo da correção (opcional)</label><input id="cmot" placeholder="ex.: plano lançado errado">
+    <p id="cerr" class="peq" style="color:var(--perigo);font-weight:700"></p>
+    <div class="acoes"><button class="sec" data-fechar>Cancelar</button><button id="cok">Salvar correção</button></div>`, f => {
+    const atual = () => { if (!sa) return; const v = vtab(); f.querySelector('#cvv').value = br(v.venc); f.querySelector('#ctab').innerHTML = v.pl ? `Valor pela tabela de hoje: <b>${brl(v.total)}</b> <button class="fan" id="cusar" type="button">usar este valor</button>` : '';
+      f.querySelector('#cusar')?.addEventListener('click', () => { f.querySelector('#cval').value = v.total.toFixed(2).replace('.', ','); }); };
+    if (sa) { atual(); ['#cs', '#cp', '#ci'].forEach(id => f.querySelector(id).addEventListener('change', atual)); }
+    f.querySelector('#cok').onclick = () => {
+      const valor = centavos(f.querySelector('#cval').value) / 100; if (valor <= 0) { f.querySelector('#cerr').textContent = 'Informe o valor.'; return; }
+      const antesP = JSON.parse(JSON.stringify(p)), antesS = sa ? JSON.parse(JSON.stringify(sa)) : null;
+      if (sa) {
+        const sv = D.config.servicos.find(x => x.id === f.querySelector('#cs').value), pl = D.config.planos.find(x => x.id === f.querySelector('#cp').value);
+        if (sv) { sa.servicoId = sv.id; sa.servicoNome = sv.nome; }
+        if (pl) { sa.planoId = pl.id; sa.planoNome = pl.nome; sa.meses = pl.meses; }
+        sa.inicio = f.querySelector('#ci').value || sa.inicio; sa.venc = somaMeses(sa.inicio, sa.meses); sa.valor = valor;
+        p.desc = `${sa.servicoNome} — ${sa.planoNome} (${br(sa.inicio)} a ${br(sa.venc)})`;
+      } else { const d = f.querySelector('#cd').value.trim(); if (!d) { f.querySelector('#cerr').textContent = 'Escreva a descrição.'; return; } p.desc = d; }
+      p.valor = valor; p.corrigida = { em: hoje(), motivo: f.querySelector('#cmot').value.trim() };
+      salvar('financeiro'); fechar(); desenhar();
+      toast('Venda corrigida.', { rotulo: 'Desfazer', fn: () => { Object.keys(p).forEach(k => delete p[k]); Object.assign(p, antesP); if (sa) { Object.keys(sa).forEach(k => delete sa[k]); Object.assign(sa, antesS); } salvar('financeiro'); desenhar(); } });
+    };
   });
 }
 function desfazerCancelamento(p) {
@@ -490,6 +616,37 @@ function modalRecibo(pid) {
     f => f.querySelector('#cp').onclick = () => copiar(txt));
 }
 async function copiar(t) { try { await navigator.clipboard.writeText(t); toast('Copiado!'); } catch { toast('Não deu para copiar neste aparelho.'); } }
+
+// ================= Vendas (histórico) =================
+let FV = { mes: hoje().slice(0, 7), busca: '', sit: 'todas' };
+const nomeMes = m => { const [y, mm] = m.split('-').map(Number); const t = new Date(y, mm - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); return t.charAt(0).toUpperCase() + t.slice(1); };
+const mesMais = (m, n) => { const [y, mm] = m.split('-').map(Number); const d = new Date(y, mm - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+function tVendas() {
+  const b = FV.busca.trim().toLowerCase();
+  const doMes = D.financeiro.pagamentos.filter(p => dataVenda(p).startsWith(FV.mes));
+  const lista = doMes.filter(p => (FV.sit === 'todas' || (FV.sit === 'pago' ? p.situacao === 'pago' : FV.sit === 'pendente' ? p.situacao === 'pendente' : p.situacao === 'cancelado'))
+    && (!b || (aluno(p.alunoId)?.nome || '').toLowerCase().includes(b) || p.desc.toLowerCase().includes(b)))
+    .sort((p, q) => (q.criado || q.venc).localeCompare(p.criado || p.venc));
+  const soma = f => doMes.filter(f).reduce((t, p) => t + p.valor, 0);
+  const vend = soma(p => p.situacao !== 'cancelado'), rec = soma(p => p.situacao === 'pago'), pen = soma(p => p.situacao === 'pendente'), ncan = doMes.filter(p => p.situacao === 'cancelado').length;
+  const ch = (v, t) => `<button data-fs="${v}" class="${FV.sit === v ? 'on' : ''}">${t}</button>`;
+  return `${BTVOLTAR}<div class="topo" style="padding-top:8px"><h1>Vendas</h1></div>
+    <div class="card lin" style="padding:8px"><button class="fan" id="mesant" aria-label="Mês anterior">‹</button><b>${esc(nomeMes(FV.mes))}</b><button class="fan" id="mesprox" aria-label="Próximo mês" ${FV.mes >= hoje().slice(0, 7) ? 'disabled' : ''}>›</button></div>
+    <div class="kpis"><div class="kpi forte"><span class="peq mudo">Vendido no mês</span><b class="num">${brl(vend)}</b><span class="peq mudo">${doMes.filter(p => p.situacao !== 'cancelado').length} venda(s)</span></div>
+      <div class="kpi"><span class="peq mudo">Recebido</span><b class="num">${brl(rec)}</b><span class="peq mudo">pendente: ${brl(pen)}</span></div></div>
+    <input id="bv" placeholder="Buscar por aluno ou descrição" value="${esc(FV.busca)}" style="margin-bottom:10px">
+    <div class="abas">${ch('todas', 'Todas')}${ch('pago', 'Recebidas')}${ch('pendente', 'Pendentes')}${ch('cancelado', `Canceladas${ncan ? ` (${ncan})` : ''}`)}</div>
+    <div class="card">${lista.length ? lista.map(p => `<div class="item" data-pag="${p.id}" style="cursor:pointer;${p.situacao === 'cancelado' ? 'opacity:.6' : ''}"><div class="meio"><b>${esc(aluno(p.alunoId)?.nome || 'Aluno')}</b><span class="peq mudo">${br(dataVenda(p))} · ${esc(p.desc)}${p.corrigida ? ' · corrigida' : ''}</span></div><div style="text-align:right"><b class="num" style="${p.situacao === 'cancelado' ? 'text-decoration:line-through' : ''}">${brl(p.valor)}</b><br>${etqPag(p)}</div></div>`).join('')
+      : `<div class="vazio">${b || FV.sit !== 'todas' ? 'Nada encontrado com esse filtro.' : 'Nenhuma venda neste mês.'}</div>`}</div>`;
+}
+ligar.vendas = () => {
+  const A = $('#app');
+  $('#mesant').onclick = () => { FV.mes = mesMais(FV.mes, -1); desenhar(); };
+  $('#mesprox').onclick = () => { FV.mes = mesMais(FV.mes, 1); desenhar(); };
+  A.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { FV.sit = b.dataset.fs; desenhar(); });
+  const bv = $('#bv'); bv.oninput = () => { FV.busca = bv.value; const pos = bv.selectionStart; desenhar(); const n = $('#bv'); n.focus(); n.setSelectionRange(pos, pos); };
+  A.querySelectorAll('[data-pag]').forEach(el => el.onclick = () => modalPagamento(el.dataset.pag));
+};
 
 // ================= Treinos =================
 let abaTr = 'alunos';
@@ -700,11 +857,17 @@ function tMais() {
     ${ANTES ? `<div class="card" style="border-color:var(--laranja)"><h2>Voltar atrás</h2><p class="mudo" style="margin-top:0">Guardei como estavam os dados antes de <b>${esc(ANTES.motivo)}</b> (${new Date(ANTES.quando).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}).</p>
       <div class="col2"><button id="bdesf">Voltar ao que era antes</button><button class="sec" id="bdesc">Descartar</button></div></div>` : ''}
     <div class="card"><h2>Começar de novo</h2><div class="col2"><button class="sec" id="bex">Dados de exemplo</button><button class="perigo" id="bzera">Apagar tudo</button></div></div>`;
+  if (abaMais === 'backup') corpo += `<div class="card"><h2>Sobre o app</h2><p class="mudo" style="margin:0">${NATIVO ? `App Android, versão <b>${esc(VERSAO_APP.startsWith('__') ? 'de desenvolvimento' : VERSAO_APP)}</b>.` : 'Versão pelo navegador: atualiza sozinha quando há internet.'}</p>
+    <p class="peq mudo" style="margin:6px 0 0">Telas e funções: versão ${esc(window.VERSAO_WEB || '')}${NATIVO ? ' (atualizam sozinhas pelo GitHub quando há internet)' : ''}.</p>
+    ${telasProntas ? `<button id="aplicar" style="width:100%;margin-top:10px">Aplicar atualização ${esc(telasProntas)}</button>` : ''}
+    ${versaoNova ? `<a class="bt" href="${LINK_APK}" target="_blank" rel="noopener" style="width:100%;margin-top:10px">Baixar o app novo (${esc(versaoNova)})</a>` : NATIVO ? '<button class="sec" id="chkv" style="width:100%;margin-top:10px">Procurar atualização</button>' : ''}</div>`;
   return `<div class="topo"><h1>Mais</h1></div><div class="abas">${aba('negocio', 'Meu negócio')}${aba('precos', 'Preços e planos')}${aba('exercicios', 'Exercícios')}${aba('backup', 'Dados')}</div>${corpo}`;
 }
 ligar.mais = () => {
   const A = $('#app'), g = id => A.querySelector(id), c = D.config;
   A.querySelectorAll('[data-am]').forEach(b => b.onclick = () => { abaMais = b.dataset.am; desenhar(); });
+  g('#chkv')?.addEventListener('click', async () => { toast('Procurando…'); const t = await buscarTelasNovas(true); await checarVersao(); if (!t && !versaoNova) toast('Você já está com tudo atualizado.'); desenhar(); });
+  g('#aplicar')?.addEventListener('click', () => location.reload());
   g('#csal')?.addEventListener('click', () => { c.negocio = g('#cn').value.trim(); c.telefone = g('#ct').value.trim(); c.pix = g('#cp2').value.trim(); salvar('config'); toast('Salvo.'); });
   if (abaMais === 'precos') {
     const lerP = () => { c.servicos.forEach((s, i) => { s.nome = g(`[data-sn="${i}"]`).value.trim() || s.nome; s.preco = centavos(g(`[data-sp="${i}"]`).value) / 100; }); c.planos.forEach((p, i) => { p.nome = g(`[data-pn="${i}"]`).value.trim() || p.nome; p.meses = Math.max(1, parseInt(g(`[data-pm="${i}"]`).value, 10) || 1); p.desc = Math.min(100, Math.max(0, Number(String(g(`[data-pd="${i}"]`).value).replace(',', '.')) || 0)); }); };
@@ -763,7 +926,8 @@ function carregarExemplo() {
 }
 
 desenhar();
-conectar();
+try { localStorage.removeItem('app-html-tentativa'); } catch {}
+conectar().then(() => { setTimeout(checarVersao, 2500); setTimeout(buscarTelasNovas, 1500); });
 }
 </script>
 </body>
