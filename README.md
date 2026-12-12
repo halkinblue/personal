@@ -15,3 +15,7 @@ Baixe o **Personal.apk** na [versão mais recente](https://github.com/halkinblue
 - **iPhone (Safari):** abra o endereço, toque em **Compartilhar** e em **Adicionar à Tela de Início**.
 
 Versão de teste.
+
+## Créditos
+
+As animações padrão dos exercícios foram montadas com as fotos de posição inicial e final da [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (Unlicense / domínio público). As dicas de execução foram escritas para este app.

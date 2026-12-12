@@ -5,7 +5,7 @@
 <script>
 // Atualização sem reinstalar (só no app Android): usa a versão das telas baixada do GitHub, se for mais nova.
 // Proteção: se a versão baixada não terminar de abrir, na próxima vez volta para a que veio instalada.
-window.VERSAO_WEB = '2026.12.09.02';
+window.VERSAO_WEB = '2026.12.12.01';
 window.VERSAO_APK_INSTALADA = window.VERSAO_APK_INSTALADA || '__VERSAO_APP__';
 (function () {
   try {
@@ -181,12 +181,13 @@ function cartaoInstalar() {
 }
 
 // ================= dados =================
+const EX_PADRAO = {"Supino reto": {"gif": "exercicios/supino-reto.gif", "dica": "Deitado no banco, desça a barra até a linha do peito com controle e empurre de volta, sem tirar o quadril do banco."}, "Supino inclinado com halteres": {"gif": "exercicios/supino-inclinado-com-halteres.gif", "dica": "Banco inclinado, halteres na altura do peito; empurre para cima aproximando-os no alto e desça devagar."}, "Crucifixo": {"gif": "exercicios/crucifixo.gif", "dica": "Braços levemente flexionados; abra até sentir o peito alongar e feche como se abraçasse uma árvore."}, "Flexão de braço": {"gif": "exercicios/flexao-de-braco.gif", "dica": "Corpo reto da cabeça aos pés; desça o peito perto do chão e empurre, sem deixar o quadril cair."}, "Crossover": {"gif": "exercicios/crossover.gif", "dica": "Na polia alta, puxe as alças à frente do corpo em arco, cruzando as mãos, e volte devagar."}, "Puxada frontal": {"gif": "exercicios/puxada-frontal.gif", "dica": "Pegada aberta; puxe a barra até a parte de cima do peito, levando os cotovelos para baixo, e volte controlando."}, "Remada curvada": {"gif": "exercicios/remada-curvada.gif", "dica": "Tronco inclinado e coluna reta; puxe a barra até o abdômen apertando as costas e desça devagar."}, "Remada unilateral": {"gif": "exercicios/remada-unilateral.gif", "dica": "Apoie mão e joelho no banco; puxe o halter rente ao corpo até o quadril, sem girar o tronco."}, "Remada baixa": {"gif": "exercicios/remada-baixa.gif", "dica": "Sentado, coluna reta; puxe o cabo até o abdômen juntando as escápulas e estenda os braços sem curvar as costas."}, "Barra fixa": {"gif": "exercicios/barra-fixa.gif", "dica": "Pendurado na barra, puxe o corpo até o queixo passar da barra e desça até estender os braços."}, "Levantamento terra": {"gif": "exercicios/levantamento-terra.gif", "dica": "Barra rente às canelas, coluna neutra; levante empurrando o chão com as pernas e estenda o quadril no alto."}, "Desenvolvimento com halteres": {"gif": "exercicios/desenvolvimento-com-halteres.gif", "dica": "Sentado, halteres na altura dos ombros; empurre para cima sem travar os cotovelos e desça devagar."}, "Elevação lateral": {"gif": "exercicios/elevacao-lateral.gif", "dica": "Em pé, cotovelos levemente flexionados; eleve os halteres para os lados até a altura dos ombros."}, "Elevação frontal": {"gif": "exercicios/elevacao-frontal.gif", "dica": "Em pé, eleve o halter à frente até a altura dos ombros, sem balançar o tronco, e desça devagar."}, "Crucifixo inverso": {"gif": "exercicios/crucifixo-inverso.gif", "dica": "Tronco inclinado à frente; abra os braços para os lados apertando a parte de trás dos ombros."}, "Rosca direta": {"gif": "exercicios/rosca-direta.gif", "dica": "Cotovelos colados ao corpo; suba a barra flexionando os braços e desça até quase estender, sem balançar."}, "Rosca alternada": {"gif": "exercicios/rosca-alternada.gif", "dica": "Um braço de cada vez, girando a palma para cima na subida; cotovelos parados ao lado do corpo."}, "Rosca martelo": {"gif": "exercicios/rosca-martelo.gif", "dica": "Palmas viradas uma para a outra; suba os halteres sem mexer os cotovelos e desça devagar."}, "Tríceps na polia": {"gif": "exercicios/triceps-na-polia.gif", "dica": "Cotovelos colados ao corpo; empurre a barra para baixo até estender os braços e volte controlando."}, "Tríceps francês": {"gif": "exercicios/triceps-frances.gif", "dica": "Halter atrás da cabeça com os cotovelos apontando para cima; estenda os braços e desça devagar."}, "Mergulho no banco": {"gif": "exercicios/mergulho-no-banco.gif", "dica": "Mãos no banco atrás do corpo; flexione os cotovelos descendo o quadril e empurre para subir."}, "Agachamento livre": {"gif": "exercicios/agachamento-livre.gif", "dica": "Barra nas costas, pés na largura dos ombros; desça como se fosse sentar, joelhos na direção dos pés, e suba."}, "Agachamento goblet": {"gif": "exercicios/agachamento-goblet.gif", "dica": "Segure o peso junto ao peito; agache mantendo o tronco ereto e suba empurrando o chão."}, "Leg press": {"gif": "exercicios/leg-press.gif", "dica": "Pés no meio da plataforma; desça até os joelhos formarem cerca de 90 graus e empurre sem travar os joelhos."}, "Cadeira extensora": {"gif": "exercicios/cadeira-extensora.gif", "dica": "Costas apoiadas; estenda as pernas até em cima, segure um instante e desça devagar."}, "Mesa flexora": {"gif": "exercicios/mesa-flexora.gif", "dica": "Deitado de bruços; flexione os joelhos trazendo o rolo em direção aos glúteos e volte devagar."}, "Afundo": {"gif": "exercicios/afundo.gif", "dica": "Dê um passo à frente e desça até os dois joelhos formarem cerca de 90 graus; volte empurrando com a perna da frente."}, "Stiff": {"gif": "exercicios/stiff.gif", "dica": "Joelhos levemente flexionados e coluna reta; desça a barra rente às pernas levando o quadril para trás e suba."}, "Panturrilha em pé": {"gif": "exercicios/panturrilha-em-pe.gif", "dica": "Suba na ponta dos pés o mais alto possível, segure um instante e desça alongando o calcanhar."}, "Elevação pélvica": {"gif": "exercicios/elevacao-pelvica.gif", "dica": "Costas apoiadas no banco e barra no quadril; suba o quadril apertando os glúteos e desça devagar."}, "Abdução de quadril": {"gif": "exercicios/abducao-de-quadril.gif", "dica": "Sentado na máquina; abra as pernas contra a resistência e volte devagar, sem bater o peso."}, "Coice na polia": {"gif": "exercicios/coice-na-polia.gif", "dica": "Apoiado em quatro apoios; empurre a perna para trás e para cima, apertando o glúteo, sem arquear a lombar."}, "Prancha": {"gif": "exercicios/prancha.gif", "dica": "Apoie antebraços e pontas dos pés; mantenha o corpo reto, abdômen contraído, sem deixar o quadril cair."}, "Abdominal supra": {"gif": "exercicios/abdominal-supra.gif", "dica": "Deitado, joelhos dobrados; tire os ombros do chão contraindo o abdômen, sem puxar o pescoço."}, "Elevação de pernas": {"gif": "exercicios/elevacao-de-pernas.gif", "dica": "Deitado, pernas estendidas; suba as pernas até a vertical e desça devagar sem encostar no chão."}, "Abdominal bicicleta": {"gif": "exercicios/abdominal-bicicleta.gif", "dica": "Deitado, leve o cotovelo em direção ao joelho oposto, alternando os lados como se pedalasse."}, "Kettlebell swing": {"gif": "exercicios/kettlebell-swing.gif", "dica": "Pés afastados; balance o kettlebell entre as pernas e projete o quadril à frente para levá-lo à altura do peito."}, "Polichinelo": {"gif": "exercicios/polichinelo.gif", "dica": "Salte abrindo pernas e braços ao mesmo tempo e volte à posição inicial, em ritmo constante."}, "Corda naval": {"gif": "exercicios/corda-naval.gif", "dica": "Joelhos levemente flexionados; faça ondas com as cordas alternando os braços, mantendo o ritmo."}, "Box jump": {"gif": "exercicios/box-jump.gif", "dica": "Pés na largura do quadril; salte sobre a caixa aterrissando suave com os joelhos flexionados e desça com cuidado."}, "Esteira": {"gif": "exercicios/esteira.gif", "dica": "Mantenha a postura ereta e o ritmo combinado com o professor; evite segurar as barras laterais."}, "Bicicleta ergométrica": {"gif": "exercicios/bicicleta-ergometrica.gif", "dica": "Ajuste o banco para o joelho ficar levemente flexionado embaixo; pedale no ritmo combinado."}, "Pular corda": {"gif": "exercicios/pular-corda.gif", "dica": "Saltos baixos na ponta dos pés, girando a corda com os punhos e cotovelos perto do corpo."}, "Alongamento geral": {"gif": "exercicios/alongamento-geral.gif", "dica": "Movimentos lentos, sem dor; segure cada posição de 20 a 30 segundos respirando fundo."}, "Burpee": {"gif": "", "dica": "Agache, apoie as mãos, jogue as pernas para trás, volte e salte com os braços para cima."}};
 const PADRAO = () => ({
   config: { negocio: '', telefone: '', pix: '', servicos: [{ id: 's1', nome: 'Personal presencial', preco: 300 }, { id: 's2', nome: 'Consultoria online', preco: 150 }],
     planos: [{ id: 'p1', nome: 'Mensal', meses: 1, desc: 0 }, { id: 'p3', nome: 'Trimestral', meses: 3, desc: 10 }, { id: 'p6', nome: 'Semestral', meses: 6, desc: 15 }, { id: 'p12', nome: 'Anual', meses: 12, desc: 20 }],
     formas: ['Pix', 'Dinheiro', 'Cartão de débito', 'Cartão de crédito'] },
   alunos: { lista: [] }, financeiro: { assinaturas: [], pagamentos: [] }, treinos: { lista: [] },
-  exercicios: { lista: [['Supino reto','Peito'],['Supino inclinado com halteres','Peito'],['Crucifixo','Peito'],['Flexão de braço','Peito'],['Puxada frontal','Costas'],['Remada baixa','Costas'],['Remada unilateral','Costas'],['Barra fixa','Costas'],['Desenvolvimento com halteres','Ombros'],['Elevação lateral','Ombros'],['Rosca direta','Bíceps'],['Rosca martelo','Bíceps'],['Tríceps na polia','Tríceps'],['Tríceps francês','Tríceps'],['Agachamento livre','Pernas'],['Agachamento goblet','Pernas'],['Leg press','Pernas'],['Cadeira extensora','Pernas'],['Mesa flexora','Pernas'],['Afundo','Pernas'],['Stiff','Pernas'],['Panturrilha em pé','Pernas'],['Elevação pélvica','Glúteos'],['Abdução de quadril','Glúteos'],['Prancha','Abdômen'],['Abdominal supra','Abdômen'],['Elevação de pernas','Abdômen'],['Burpee','Funcional'],['Kettlebell swing','Funcional'],['Polichinelo','Funcional'],['Esteira','Cardio'],['Bicicleta ergométrica','Cardio'],['Pular corda','Cardio'],['Alongamento geral','Mobilidade']].map(([nome, grupo]) => ({ id: uid() + Math.random().toString(36).slice(2, 4), nome, grupo })) }
+  exercicios: { lista: [['Supino reto','Peito'],['Supino inclinado com halteres','Peito'],['Crucifixo','Peito'],['Flexão de braço','Peito'],['Puxada frontal','Costas'],['Remada baixa','Costas'],['Remada unilateral','Costas'],['Barra fixa','Costas'],['Desenvolvimento com halteres','Ombros'],['Elevação lateral','Ombros'],['Rosca direta','Bíceps'],['Rosca martelo','Bíceps'],['Tríceps na polia','Tríceps'],['Tríceps francês','Tríceps'],['Agachamento livre','Pernas'],['Agachamento goblet','Pernas'],['Leg press','Pernas'],['Cadeira extensora','Pernas'],['Mesa flexora','Pernas'],['Afundo','Pernas'],['Stiff','Pernas'],['Panturrilha em pé','Pernas'],['Elevação pélvica','Glúteos'],['Abdução de quadril','Glúteos'],['Prancha','Abdômen'],['Abdominal supra','Abdômen'],['Elevação de pernas','Abdômen'],['Burpee','Funcional'],['Kettlebell swing','Funcional'],['Polichinelo','Funcional'],['Esteira','Cardio'],['Bicicleta ergométrica','Cardio'],['Pular corda','Cardio'],['Alongamento geral','Mobilidade']].map(([nome, grupo]) => ({ id: uid() + Math.random().toString(36).slice(2, 4), nome, grupo, ...(EX_PADRAO[nome] ? { gif: EX_PADRAO[nome].gif || undefined, dica: EX_PADRAO[nome].dica, padraoAplicado: true } : {}) })) }
 });
 const PARTES = ['config', 'alunos', 'financeiro', 'treinos', 'exercicios'];
 let D = PADRAO(), db = null, uidUser = null, ondeSalva = 'neste aparelho';
@@ -224,7 +225,7 @@ async function abrirBanco() {
   sqlOk = true;
 }
 async function lerBanco() {
-  const r = await PL('CapacitorSQLite').query({ database: BANCO, statement: 'SELECT parte, valor FROM dados', values: [], readonly: false });
+  const r = await PL('CapacitorSQLite').query({ database: BANCO, statement: "SELECT parte, valor FROM dados WHERE parte NOT LIKE 'midia:%'", values: [], readonly: false });
   const out = {}; for (const l of (r.values || [])) if (l && l.parte && l.valor) { try { out[l.parte] = JSON.parse(l.valor); } catch {} }
   return out;
 }
@@ -253,13 +254,82 @@ async function conectar() {
       PARTES.forEach(k => { if (!(k in salvo)) delete salvo[k]; }); Object.keys(salvo).forEach(k => { if (!PARTES.includes(k)) delete salvo[k]; });
       if (Object.keys(salvo).length) D = { ...PADRAO(), ...salvo };
       else { const loc = lerLocal(); if (loc) D = { ...PADRAO(), ...loc }; PARTES.forEach(p => pendentes.add(p)); descarregar(); }
-      desenhar(); return;
+      completarExercicios(); desenhar(); return;
     } catch (e) { toast('Não consegui abrir o banco do app; usando o armazenamento do aparelho.'); }
   }
   ANTES = lerAntesLocal();
-  const loc = lerLocal(); if (loc) { D = { ...PADRAO(), ...loc }; desenhar(); }
+  const loc = lerLocal(); if (loc) { D = { ...PADRAO(), ...loc }; completarExercicios(); desenhar(); }
   try { if (navigator.storage?.persist) await navigator.storage.persist(); } catch {}
   if (!NATIVO && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+// ================= exercícios: animação padrão, dica, YouTube e anexo próprio =================
+// Animações montadas com as fotos de posição inicial e final da free-exercise-db (domínio público); dicas escritas para o app.
+
+const normaliza = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const EX_PADRAO_N = Object.fromEntries(Object.entries(EX_PADRAO).map(([k, v]) => [normaliza(k), v]));
+function completarExercicios() { // dá animação e dica aos exercícios que ainda não têm (não mexe no que o usuário mudou)
+  let mudou = false;
+  for (const e of D.exercicios.lista) {
+    const pd = EX_PADRAO_N[normaliza(e.nome)]; if (!pd || e.padraoAplicado) continue;
+    if (pd.gif && !e.gif) e.gif = pd.gif; if (pd.dica && !e.dica) e.dica = pd.dica; e.padraoAplicado = true; mudou = true;
+  }
+  if (mudou) salvar('exercicios');
+}
+const idYoutube = u => { const m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/); return m ? m[1] : null; };
+// anexos (GIF/foto/vídeo) guardados fora dos dados principais: SQLite no app Android, IndexedDB no navegador
+const LIMITE_MIDIA = 4 * 1024 * 1024;
+let idb = null;
+function abrirIdb() { if (idb) return idb; idb = new Promise((ok, erro) => { const r = indexedDB.open('personal-midia', 1); r.onupgradeneeded = () => r.result.createObjectStore('midia'); r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error); }); return idb; }
+const idbOp = async (modo, fn) => { const b = await abrirIdb(); return new Promise((ok, erro) => { const tx = b.transaction('midia', modo), st = tx.objectStore('midia'); const r = fn(st); tx.oncomplete = () => ok(r?.result); tx.onerror = () => erro(tx.error); }); };
+const paraDataUrl = blob => new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => erro(r.error); r.readAsDataURL(blob); });
+const deDataUrl = async u => (await fetch(u)).blob();
+async function midiaSalvar(exId, blob) {
+  if (sqlOk) await PL('CapacitorSQLite').run({ database: BANCO, statement: 'INSERT OR REPLACE INTO dados (parte, valor, atualizado) VALUES (?, ?, ?)', values: ['midia:' + exId, JSON.stringify({ tipo: blob.type, url: await paraDataUrl(blob) }), new Date().toISOString()], transaction: true, readonly: false });
+  else await idbOp('readwrite', st => st.put(blob, exId));
+  cacheMidia.delete(exId);
+}
+async function midiaApagar(exId) {
+  if (sqlOk) await PL('CapacitorSQLite').run({ database: BANCO, statement: 'DELETE FROM dados WHERE parte = ?', values: ['midia:' + exId], transaction: true, readonly: false });
+  else await idbOp('readwrite', st => st.delete(exId));
+  cacheMidia.delete(exId);
+}
+const cacheMidia = new Map(); // exId -> {url, tipo} | null
+async function midiaLer(exId) {
+  if (cacheMidia.has(exId)) return cacheMidia.get(exId);
+  let r = null;
+  try {
+    if (sqlOk) { const q = await PL('CapacitorSQLite').query({ database: BANCO, statement: 'SELECT valor FROM dados WHERE parte = ?', values: ['midia:' + exId], readonly: false }); const v = q.values?.[0]?.valor; if (v) { const j = JSON.parse(v); r = { url: j.url, tipo: j.tipo }; } }
+    else { const b = await idbOp('readonly', st => st.get(exId)); if (b) r = { url: URL.createObjectURL(b), tipo: b.type }; }
+  } catch {}
+  cacheMidia.set(exId, r); return r;
+}
+async function todasMidias() { // para a cópia de segurança
+  const out = [];
+  for (const e of D.exercicios.lista) if (e.temMidia) { const m = await midiaLer(e.id); if (m) out.push({ id: e.id, tipo: m.tipo, url: m.url.startsWith('data:') ? m.url : await paraDataUrl(await (await fetch(m.url)).blob()) }); }
+  return out;
+}
+async function restaurarMidias(lista) { for (const m of lista || []) { try { await midiaSalvar(m.id, await deDataUrl(m.url)); } catch {} } }
+// mostra a mídia do exercício (anexo próprio > animação padrão)
+async function urlMidia(e) { if (!e) return null; if (e.temMidia) { const m = await midiaLer(e.id); if (m) return m; } return e.gif ? { url: e.gif, tipo: 'image/gif' } : null; }
+const tagMidia = (m, grande) => !m ? '' : m.tipo.startsWith('video/') ? `<video src="${esc(m.url)}" ${grande ? 'controls' : ''} autoplay muted loop playsinline style="width:100%;border-radius:12px;background:#000"></video>`
+  : `<img src="${esc(m.url)}" alt="" style="width:100%;border-radius:12px;display:block;background:var(--linha)">`;
+async function preencherMiniaturas(raiz) {
+  for (const el of raiz.querySelectorAll('[data-mini]')) {
+    const e = D.exercicios.lista.find(x => x.id === el.dataset.mini); const m = await urlMidia(e);
+    if (!m) { el.remove(); continue; }
+    el.innerHTML = m.tipo.startsWith('video/') ? `<video src="${esc(m.url)}" muted loop autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video>` : `<img src="${esc(m.url)}" alt="" style="width:100%;height:100%;object-fit:cover">`;
+  }
+}
+async function modalComoFazer(exId, nomeGuardado) {
+  const e = D.exercicios.lista.find(x => x.id === exId); const m = await urlMidia(e); const yt = idYoutube(e?.yt);
+  folha(`<h2>${esc(e?.nome || nomeGuardado || 'Exercício')}</h2>
+    ${m ? tagMidia(m, true) : '<div class="vazio">Sem animação ou vídeo. Dá para anexar em Mais → Exercícios.</div>'}
+    ${e?.dica ? `<p style="margin:12px 0 0">${esc(e.dica)}</p>` : ''}
+    ${yt ? (NATIVO ? `<a class="bt whats" style="width:100%;margin-top:12px;background:#c4302b" href="https://www.youtube.com/watch?v=${yt}" target="_blank" rel="noopener">Ver vídeo no YouTube</a>`
+      : `<div style="position:relative;padding-top:56.25%;margin-top:12px"><iframe src="https://www.youtube-nocookie.com/embed/${yt}" title="Vídeo do exercício" allow="encrypted-media; picture-in-picture" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px"></iframe></div>`) : ''}
+    ${m && !e?.temMidia && e?.gif ? '<p class="peq mudo" style="margin:8px 0 0">Animação: free-exercise-db (domínio público).</p>' : ''}
+    <div class="acoes"><button data-fechar>Fechar</button></div>`);
 }
 
 // ================= regras =================
@@ -730,7 +800,7 @@ function textoTreino(t) {
   const porDiv = {}; t.itens.forEach(i => (porDiv[i.div] = porDiv[i.div] || []).push(i));
   const a = aluno(t.alunoId);
   return `*${t.nome}*${a ? ` — ${a.nome}` : ''}\n` + (t.objetivo ? `Objetivo: ${t.objetivo}\n` : '') + (!t.modelo && t.troca ? `Trocar em: ${br(t.troca)}\n` : '')
-    + Object.entries(porDiv).map(([dv, l]) => `\n*Treino ${dv}*\n` + l.map((i, k) => `${k + 1}. ${i.exNome}${i.s || i.r ? ` — ${i.s || ''}${i.s && i.r ? 'x' : ''}${i.r || ''}` : ''}${i.c ? ` — ${i.c}` : ''}${i.d ? ` — descanso ${i.d}` : ''}${i.o ? ` (${i.o})` : ''}`).join('\n')).join('\n')
+    + Object.entries(porDiv).map(([dv, l]) => `\n*Treino ${dv}*\n` + l.map((i, k) => `${k + 1}. ${i.exNome}${i.s || i.r ? ` — ${i.s || ''}${i.s && i.r ? 'x' : ''}${i.r || ''}` : ''}${i.c ? ` — ${i.c}` : ''}${i.d ? ` — descanso ${i.d}` : ''}${i.o ? ` (${i.o})` : ''}${(y => y ? `\n   Vídeo: https://youtu.be/${y}` : '')(idYoutube(D.exercicios.lista.find(e => e.id === i.exId)?.yt))}`).join('\n')).join('\n')
     + (t.obs ? `\n\nObservações: ${t.obs}` : '') + `\n\nBom treino!${D.config.negocio ? `\n${D.config.negocio}` : ''}`;
 }
 // ---------- PDF do treino (ficha para imprimir ou mandar) ----------
@@ -806,7 +876,8 @@ function tVerTreino() {
     <div class="col2" style="margin-bottom:12px">${w ? `<a class="bt whats" href="${w}" target="_blank" rel="noopener">WhatsApp (texto)</a>` : '<button class="sec" disabled>Sem WhatsApp</button>'}${NATIVO ? '' : '<button class="sec" id="tcp">Copiar texto</button>'}</div>
     ${!t.modelo && (t.inicio || t.troca) ? `<div class="card lin"><span class="mudo peq">Início ${br(t.inicio)}</span><span class="peq"><b>Trocar em ${br(t.troca)}</b></span></div>` : ''}
     ${Object.entries(porDiv).map(([dv, l]) => `<div class="card"><h2>Treino ${dv}</h2><table class="tabt"><thead><tr><th>Exercício</th><th>Séries</th><th>Rep.</th><th>Carga</th><th>Desc.</th></tr></thead><tbody>
-      ${l.map(i => `<tr><td><b>${esc(i.exNome)}</b>${i.o ? `<div class="peq mudo">${esc(i.o)}</div>` : ''}</td><td class="num">${esc(i.s || '—')}</td><td class="num">${esc(i.r || '—')}</td><td>${esc(i.c || '—')}</td><td>${esc(i.d || '—')}</td></tr>`).join('')}</tbody></table></div>`).join('')}
+      ${l.map(i => `<tr><td><div style="display:flex;gap:8px;align-items:center;cursor:pointer" data-como="${esc(i.exId)}" data-nome="${esc(i.exNome)}"><span data-mini="${esc(i.exId)}" style="flex:none;width:46px;height:46px;border-radius:10px;overflow:hidden;background:var(--linha)"></span><span><b style="color:var(--pri)">${esc(i.exNome)}</b>${i.o ? `<div class="peq mudo">${esc(i.o)}</div>` : ''}</span></div></td><td class="num">${esc(i.s || '—')}</td><td class="num">${esc(i.r || '—')}</td><td>${esc(i.c || '—')}</td><td>${esc(i.d || '—')}</td></tr>`).join('')}</tbody></table></div>`).join('')}
+    <p class="peq mudo" style="margin:-4px 0 12px;text-align:center">Toque no exercício para ver como fazer.</p>
     ${t.obs ? `<div class="card"><b>Observações:</b> ${esc(t.obs)}</div>` : ''}
     <div class="col2"><button class="sec" id="talt">Alterar</button><button class="sec" id="tcop">${t.modelo ? 'Usar para aluno' : 'Copiar p/ outro aluno'}</button></div>
     <div class="col2" style="margin-top:10px">${t.modelo ? '' : '<button class="sec" id="tmod">Salvar como modelo</button>'}<button class="perigo" id="tapa">Apagar</button></div>`;
@@ -814,6 +885,8 @@ function tVerTreino() {
 ligar.verTreino = () => {
   const t = D.treinos.lista.find(x => x.id === arg); if (!t) return;
   $('#tcp').onclick = () => copiar(textoTreino(t));
+  $('#app').querySelectorAll('[data-como]').forEach(el => el.onclick = () => modalComoFazer(el.dataset.como, el.dataset.nome));
+  preencherMiniaturas($('#app'));
   $('#tpdf').onclick = () => acaoPdf(t, 'enviar');
   $('#tpdfb')?.addEventListener('click', () => acaoPdf(t, 'baixar'));
   $('#talt').onclick = () => { T = null; ir('editarTreino', { id: t.id }); };
@@ -823,13 +896,42 @@ ligar.verTreino = () => {
 };
 function modalExercicio(e, depois) {
   const grupos = [...new Set(['Peito', 'Costas', 'Ombros', 'Bíceps', 'Tríceps', 'Pernas', 'Glúteos', 'Abdômen', 'Funcional', 'Cardio', 'Mobilidade', 'Outros', ...D.exercicios.lista.map(x => x.grupo)])];
+  let novoArquivo = null, tirarAnexo = false, tirarPadrao = false;
   folha(`<h2>${e ? 'Alterar exercício' : 'Exercício novo'}</h2><label for="en">Nome *</label><input id="en" value="${esc(e?.nome)}"><label for="eg">Grupo</label><select id="eg">${grupos.map(g => `<option ${g === (e?.grupo || 'Outros') ? 'selected' : ''}>${esc(g)}</option>`).join('')}</select>
-    <p id="eerro" class="peq" style="color:var(--perigo);font-weight:700"></p><div class="acoes">${e ? '<button class="perigo" id="eap">Apagar</button>' : ''}<button class="sec" data-fechar>Cancelar</button><button id="eok">Salvar</button></div>`, f => {
+    <label for="edi">Como fazer (dica)</label><textarea id="edi" rows="2" placeholder="ex.: coluna reta, descer devagar">${esc(e?.dica)}</textarea>
+    <label for="eyt">Link do YouTube (opcional)</label><input id="eyt" inputmode="url" placeholder="https://youtu.be/…" value="${esc(e?.yt)}">
+    <label>Animação ou vídeo</label><div id="eprev" style="max-width:260px"></div>
+    <div class="col2" style="margin-top:8px"><label class="bt sec" style="margin:0;font-size:15px">Anexar GIF ou vídeo<input id="earq" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" style="display:none"></label><button class="sec" id="etira" type="button">Tirar anexo</button></div>
+    <p class="peq mudo" style="margin:6px 0 0">Grave 5 a 10 segundos com o celular. Até 4 MB.</p>
+    <p id="eerro" class="peq" style="color:var(--perigo);font-weight:700"></p><div class="acoes">${e ? '<button class="perigo" id="eap">Apagar</button>' : ''}<button class="sec" data-fechar>Cancelar</button><button id="eok">Salvar</button></div>`, async f => {
+    const prev = async () => {
+      const box = f.querySelector('#eprev');
+      let m = null;
+      if (novoArquivo) m = { url: URL.createObjectURL(novoArquivo), tipo: novoArquivo.type };
+      else if (e?.temMidia && !tirarAnexo) m = await midiaLer(e.id);
+      if (!m && e?.gif && !tirarPadrao) m = { url: e.gif, tipo: 'image/gif' };
+      box.innerHTML = m ? tagMidia(m, false) : '<div class="peq mudo">Sem animação.</div>';
+      f.querySelector('#etira').disabled = !m;
+    };
+    prev();
+    f.querySelector('#earq').onchange = ev => {
+      const a = ev.target.files[0]; if (!a) return;
+      if (a.size > LIMITE_MIDIA) { f.querySelector('#eerro').textContent = 'Arquivo grande demais (máximo 4 MB). Grave um vídeo mais curto.'; return; }
+      f.querySelector('#eerro').textContent = ''; novoArquivo = a; tirarAnexo = false; prev();
+    };
+    f.querySelector('#etira').onclick = () => { if (novoArquivo) novoArquivo = null; else if (e?.temMidia && !tirarAnexo) tirarAnexo = true; else tirarPadrao = true; prev(); };
     f.querySelector('#en').focus();
-    f.querySelector('#eok').onclick = () => {
+    f.querySelector('#eok').onclick = async () => {
       const nome = f.querySelector('#en').value.trim(); if (!nome) return;
       if (D.exercicios.lista.some(x => x !== e && x.nome.toLowerCase() === nome.toLowerCase())) { f.querySelector('#eerro').textContent = 'Já existe um exercício com esse nome.'; return; }
-      if (e) { e.nome = nome; e.grupo = f.querySelector('#eg').value; } else D.exercicios.lista.push({ id: uid(), nome, grupo: f.querySelector('#eg').value });
+      const yt = f.querySelector('#eyt').value.trim(); if (yt && !idYoutube(yt)) { f.querySelector('#eerro').textContent = 'Esse link não parece ser de um vídeo do YouTube.'; return; }
+      if (!e) { e = { id: uid(), padraoAplicado: true }; D.exercicios.lista.push(e); }
+      e.nome = nome; e.grupo = f.querySelector('#eg').value; e.dica = f.querySelector('#edi').value.trim(); e.yt = yt;
+      if (tirarPadrao) delete e.gif;
+      try {
+        if (novoArquivo) { await midiaSalvar(e.id, novoArquivo); e.temMidia = true; }
+        else if (tirarAnexo) { await midiaApagar(e.id); e.temMidia = false; }
+      } catch (er) { f.querySelector('#eerro').textContent = 'Não consegui guardar o arquivo: ' + (er.message || er); return; }
       salvar('exercicios'); fechar(); toast('Exercício salvo.'); depois && depois();
     };
     f.querySelector('#eap')?.addEventListener('click', () => { const k = D.exercicios.lista.indexOf(e); D.exercicios.lista.splice(k, 1); salvar('exercicios'); fechar(); depois && depois(); toast('Exercício apagado.', { rotulo: 'Desfazer', fn: () => { D.exercicios.lista.splice(k, 0, e); salvar('exercicios'); desenhar(); } }); });
@@ -850,7 +952,7 @@ function tMais() {
     <div class="card"><h2>Planos</h2><p class="peq mudo" style="margin-top:0">Meses e desconto sobre o preço mensal.</p>${c.planos.map((p, i) => `<div class="lin" style="margin-bottom:8px"><input data-pn="${i}" value="${esc(p.nome)}" aria-label="Nome do plano"><input data-pm="${i}" value="${p.meses}" inputmode="numeric" style="max-width:64px" aria-label="Meses"><input data-pd="${i}" value="${p.desc}" inputmode="decimal" style="max-width:64px" aria-label="Desconto em %"><span class="mudo">%</span><button class="fan" data-px="${i}" style="color:var(--perigo)" aria-label="Tirar">✕</button></div>`).join('')}
       <button class="sec" id="padd" style="width:100%">+ Plano</button></div><button id="psal" style="width:100%">Salvar preços e planos</button>`;
   if (abaMais === 'exercicios') { const pg = {}; D.exercicios.lista.forEach(e => (pg[e.grupo] = pg[e.grupo] || []).push(e));
-    corpo = `<button id="exnovo" style="width:100%;margin-bottom:12px">+ Exercício novo</button>${Object.entries(pg).map(([g, l]) => `<div class="card"><h2>${esc(g)}</h2>${l.sort((x, y) => x.nome.localeCompare(y.nome)).map(e => `<div class="item"><div class="meio">${esc(e.nome)}</div><button class="fan" data-exe="${e.id}">Alterar</button></div>`).join('')}</div>`).join('')}`; }
+    corpo = `<button id="exnovo" style="width:100%;margin-bottom:12px">+ Exercício novo</button>${Object.entries(pg).map(([g, l]) => `<div class="card"><h2>${esc(g)}</h2>${l.sort((x, y) => x.nome.localeCompare(y.nome)).map(e => `<div class="item"><span data-mini="${e.id}" style="flex:none;width:42px;height:42px;border-radius:10px;overflow:hidden;background:var(--linha)"></span><div class="meio">${esc(e.nome)}${e.yt ? ' <span class="etq e-pe" style="font-size:10px">YouTube</span>' : ''}</div><button class="fan" data-exe="${e.id}">Alterar</button></div>`).join('')}</div>`).join('')}`; }
   if (abaMais === 'backup') corpo = `<div class="card"><h2>Seus dados</h2><p class="mudo" style="margin-top:0">Seus dados ficam <b>${NATIVO ? 'no banco do aplicativo, neste celular' : 'só neste aparelho'}</b>. Faça uma cópia de segurança de vez em quando e guarde no Google Drive: se trocar ou perder o celular, é ela que traz tudo de volta.${D.config.ultimoBackup ? ` Última cópia: ${br(D.config.ultimoBackup)}.` : ''}</p>
       <div class="col2"><button id="bshare">Enviar para o Drive</button><button class="sec" id="bbaixar">Baixar cópia</button></div>
       <label for="barq">Restaurar uma cópia</label><input id="barq" type="file" accept="application/json,.json"></div>
@@ -879,20 +981,21 @@ ligar.mais = () => {
   }
   g('#exnovo')?.addEventListener('click', () => modalExercicio(null, desenhar));
   A.querySelectorAll('[data-exe]').forEach(b => b.onclick = () => modalExercicio(D.exercicios.lista.find(e => e.id === b.dataset.exe), desenhar));
-  const arquivoBackup = () => new File([JSON.stringify({ formato: 'personal-backup', criado: new Date().toISOString(), dados: D })], `personal-backup-${hoje()}.json`, { type: 'application/json' });
+  if (abaMais === 'exercicios') preencherMiniaturas(A);
+  const arquivoBackup = async () => new File([JSON.stringify({ formato: 'personal-backup', criado: new Date().toISOString(), dados: limpo(), midias: await todasMidias() })], `personal-backup-${hoje()}.json`, { type: 'application/json' });
   const compartilharNativo = async () => {
-    const FS = PL('Filesystem'), SH = PL('Share'); const f = arquivoBackup();
+    const FS = PL('Filesystem'), SH = PL('Share'); const f = await arquivoBackup();
     const w = await FS.writeFile({ path: f.name, data: await f.text(), directory: 'CACHE', encoding: 'utf8' });
     await SH.share({ title: 'Cópia de segurança', files: [w.uri] });
     D.config.ultimoBackup = hoje(); salvar('config');
   };
   if (NATIVO) { g('#bbaixar')?.remove(); g('#bshare')?.addEventListener('click', () => compartilharNativo().catch(e => { if (!/cancel/i.test(String(e?.message || e))) toast('Não consegui compartilhar: ' + (e?.message || e)); })); }
-  else g('#bbaixar')?.addEventListener('click', () => { const f = arquivoBackup(), u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); D.config.ultimoBackup = hoje(); salvar('config'); toast('Cópia baixada.'); });
-  if (!NATIVO) g('#bshare')?.addEventListener('click', async () => { const f = arquivoBackup(); try { if (!navigator.canShare?.({ files: [f] })) throw 0; await navigator.share({ files: [f], title: 'Cópia de segurança' }); D.config.ultimoBackup = hoje(); salvar('config'); } catch (e) { if (e?.name !== 'AbortError') toast('Este aparelho não compartilha arquivos. Use "Baixar".'); } });
+  else g('#bbaixar')?.addEventListener('click', async () => { const f = await arquivoBackup(), u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); D.config.ultimoBackup = hoje(); salvar('config'); toast('Cópia baixada.'); });
+  if (!NATIVO) g('#bshare')?.addEventListener('click', async () => { const f = await arquivoBackup(); try { if (!navigator.canShare?.({ files: [f] })) throw 0; await navigator.share({ files: [f], title: 'Cópia de segurança' }); D.config.ultimoBackup = hoje(); salvar('config'); } catch (e) { if (e?.name !== 'AbortError') toast('Este aparelho não compartilha arquivos. Use "Baixar".'); } });
   g('#barq')?.addEventListener('change', e => {
     const f = e.target.files[0]; if (!f) return; const r = new FileReader();
     r.onload = () => { try { const j = JSON.parse(r.result); if (j.formato !== 'personal-backup' || !j.dados) throw 0;
-      confirmar('Restaurar esta cópia?', 'Os dados de agora serão trocados pelos da cópia. Se precisar, dá para voltar atrás em Mais → Dados.', 'Restaurar', () => { guardarAntes('restaurar uma cópia'); D = { ...PADRAO(), ...j.dados }; salvar(...PARTES); toast('Cópia restaurada.'); ir('inicio', null, false); }, false);
+      confirmar('Restaurar esta cópia?', 'Os dados de agora serão trocados pelos da cópia. Se precisar, dá para voltar atrás em Mais → Dados.', 'Restaurar', () => { guardarAntes('restaurar uma cópia'); D = { ...PADRAO(), ...j.dados }; salvar(...PARTES); restaurarMidias(j.midias); toast('Cópia restaurada.'); ir('inicio', null, false); }, false);
     } catch { toast('Esse arquivo não é uma cópia deste app.'); } };
     r.readAsText(f);
   });
