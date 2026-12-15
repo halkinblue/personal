@@ -5,7 +5,7 @@
 <script>
 // Atualização sem reinstalar (só no app Android): usa a versão das telas baixada do GitHub, se for mais nova.
 // Proteção: se a versão baixada não terminar de abrir, na próxima vez volta para a que veio instalada.
-window.VERSAO_WEB = '2026.12.12.01';
+window.VERSAO_WEB = '2026.12.15.01';
 window.VERSAO_APK_INSTALADA = window.VERSAO_APK_INSTALADA || '__VERSAO_APP__';
 (function () {
   try {
@@ -62,6 +62,10 @@ label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
 <style>
 .topo{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:22px 2px 14px}
 .marca{font-size:12px;font-weight:800;color:var(--pri);letter-spacing:.02em}
+.logo-topo{height:52px;max-width:130px;object-fit:contain;border-radius:10px;flex:none}
+.logo-prev{max-height:110px;max-width:220px;object-fit:contain;display:block;margin:6px 0 10px;border-radius:10px;border:1px solid var(--linha);padding:6px;background:#fff}
+.medidas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.medidas b{display:block;font-size:18px}
 .kpis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
 .kpi{background:var(--card);border:1px solid var(--linha);border-radius:18px;padding:14px;text-align:left;color:var(--ink);display:block;min-height:0}
 .kpi b{display:block;font-size:clamp(20px,6vw,26px);font-weight:800;line-height:1.15}
@@ -333,6 +337,31 @@ async function modalComoFazer(exId, nomeGuardado) {
 }
 
 // ================= regras =================
+// ---------- peso, altura e IMC ----------
+const numBr = v => { const n = Number(String(v ?? '').replace(',', '.').replace(/[^\d.]/g, '')); return n > 0 ? n : null; };
+const alturaM = h => { let n = numBr(h); if (!n) return null; if (n > 3) n /= 100; return n >= 0.5 && n <= 2.6 ? n : null; };
+const fmtPeso = p => numBr(p) ? `${String(Math.round(numBr(p) * 10) / 10).replace('.', ',')} kg` : '';
+const fmtAltura = h => alturaM(h) ? `${alturaM(h).toFixed(2).replace('.', ',')} m` : '';
+function calcImc(peso, altura) {
+  const p = numBr(peso), h = alturaM(altura); if (!p || !h) return null;
+  const v = p / (h * h);
+  return { v, txt: v.toFixed(1).replace('.', ','), cls: v < 18.5 ? 'abaixo do peso' : v < 25 ? 'peso normal' : v < 30 ? 'sobrepeso' : v < 35 ? 'obesidade grau I' : v < 40 ? 'obesidade grau II' : 'obesidade grau III' };
+}
+const cartaoMedidas = (peso, altura, titulo) => { const i = calcImc(peso, altura); if (!fmtPeso(peso) && !fmtAltura(altura)) return '';
+  return `<div class="card">${titulo ? `<h2>${titulo}</h2>` : ''}<div class="medidas"><div><span class="peq mudo">Peso</span><b>${fmtPeso(peso) || '—'}</b></div><div><span class="peq mudo">Altura</span><b>${fmtAltura(altura) || '—'}</b></div><div><span class="peq mudo">IMC</span><b>${i ? i.txt : '—'}</b>${i ? `<span class="peq mudo">${i.cls}</span>` : ''}</div></div></div>`; };
+// ---------- logo do negócio ----------
+function reduzirImagem(arquivo, max = 480) {
+  return new Promise((ok, erro) => {
+    const u = URL.createObjectURL(arquivo), img = new Image();
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      let d = c.toDataURL('image/png'); if (d.length > 400000) { const c2 = document.createElement('canvas'); c2.width = c.width; c2.height = c.height; const x = c2.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c2.width, c2.height); x.drawImage(c, 0, 0); d = c2.toDataURL('image/jpeg', 0.88); }
+      ok({ url: d, w: c.width, h: c.height }); };
+    img.onerror = () => { URL.revokeObjectURL(u); erro(new Error('imagem inválida')); };
+    img.src = u;
+  });
+}
+const tamanhoImg = url => new Promise(ok => { const i = new Image(); i.onload = () => ok({ w: i.naturalWidth, h: i.naturalHeight }); i.onerror = () => ok(null); i.src = url; });
 const alunos = () => D.alunos.lista.filter(a => a.ativo !== false).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
 const aluno = id => D.alunos.lista.find(a => a.id === id);
 function ultimaAssinatura(alunoId) { return D.financeiro.assinaturas.filter(s => s.alunoId === alunoId && !s.cancelada).sort((a, b) => b.venc.localeCompare(a.venc))[0]; }
@@ -394,7 +423,7 @@ function tInicio() {
   const trocar = D.treinos.lista.filter(t => !t.modelo && t.situacao !== 'encerrado' && t.troca && dias(h, t.troca) <= 7 && aluno(t.alunoId)?.ativo !== false);
   const ultimas = [...D.financeiro.pagamentos].sort((p, q) => (q.criado || q.venc).localeCompare(p.criado || p.venc)).slice(0, 5);
   const hr = new Date().getHours();
-  return `<div class="topo"><div><div class="marca">${esc(D.config.negocio || 'PERSONAL')}</div><h1>${hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite'}!</h1></div>
+  return `<div class="topo"><div style="display:flex;gap:12px;align-items:center">${D.config.logo ? `<img class="logo-topo" src="${D.config.logo}" alt="">` : ''}<div><div class="marca">${esc(D.config.negocio || 'PERSONAL')}</div><h1>${hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite'}!</h1></div></div>
       <span class="peq mudo">${new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })}</span></div>
     ${!D.alunos.lista.length ? `<div class="card"><h2>Comece por aqui</h2><p class="mudo" style="margin-top:0">Cadastre um aluno e faça a primeira venda, ou veja o app com dados de exemplo.</p>
       <div class="acoes" style="justify-content:flex-start"><button id="ex-dados" class="sec">Ver com dados de exemplo</button><button id="novo-al">+ Novo aluno</button></div></div>` : ''}
@@ -449,12 +478,16 @@ function modalAluno(a) {
     <label for="an">Nome *</label><input id="an" required value="${esc(a?.nome)}" autocomplete="off">
     <label for="at">WhatsApp</label><input id="at" inputmode="tel" placeholder="(00) 90000-0000" value="${esc(a?.tel)}">
     <label for="ad">Nascimento</label><input id="ad" type="date" value="${esc(a?.nasc || '')}">
+    <div class="col2"><div><label for="ap">Peso (kg)</label><input id="ap" inputmode="decimal" placeholder="ex.: 72,5" value="${esc(a?.peso || '')}"></div><div><label for="aa">Altura</label><input id="aa" inputmode="decimal" placeholder="ex.: 1,75" value="${esc(a?.altura || '')}"></div></div>
+    <p class="peq mudo" id="aimc" style="margin:6px 0 0"></p>
     <label for="ao">Observações</label><textarea id="ao" rows="2" placeholder="ex.: lesão no joelho, horário preferido">${esc(a?.obs)}</textarea>
     <div class="acoes">${a ? `<button type="button" class="perigo" id="desat">${a.ativo === false ? 'Reativar' : 'Desativar'}</button>` : ''}<button type="button" class="sec" data-fechar>Cancelar</button><button type="submit">Salvar</button></div></form>`, f => {
     f.querySelector('#an').focus();
+    const mostraImc = () => { const i = calcImc(f.querySelector('#ap').value, f.querySelector('#aa').value); f.querySelector('#aimc').textContent = i ? `IMC ${i.txt} (${i.cls})` : ''; };
+    f.querySelector('#ap').oninput = f.querySelector('#aa').oninput = mostraImc; mostraImc();
     f.querySelector('#fa').onsubmit = e => {
       e.preventDefault();
-      const dados = { nome: f.querySelector('#an').value.trim(), tel: f.querySelector('#at').value.trim(), nasc: f.querySelector('#ad').value, obs: f.querySelector('#ao').value.trim() };
+      const dados = { nome: f.querySelector('#an').value.trim(), tel: f.querySelector('#at').value.trim(), nasc: f.querySelector('#ad').value, peso: f.querySelector('#ap').value.trim(), altura: f.querySelector('#aa').value.trim(), obs: f.querySelector('#ao').value.trim() };
       if (!dados.nome) return;
       if (a) Object.assign(a, dados); else { a = { id: uid(), ativo: true, criado: hoje(), ...dados }; D.alunos.lista.push(a); }
       salvar('alunos'); fechar(); toast('Aluno salvo.'); ir('ficha', a.id, tela !== 'ficha');
@@ -475,6 +508,7 @@ function tFicha() {
       ${a.nasc ? `<div class="lin" style="margin-top:6px"><span class="mudo peq">Nascimento</span><span>${br(a.nasc)}</span></div>` : ''}
       ${x ? `<div class="lin" style="margin-top:6px"><span class="mudo peq">Plano atual</span><span>${esc(x.s.servicoNome)} · ${esc(x.s.planoNome)}</span></div>` : ''}
       ${a.obs ? `<p class="peq" style="margin:10px 0 0"><b>Obs.:</b> ${esc(a.obs)}</p>` : ''}</div>
+    ${cartaoMedidas(a.peso, a.altura, 'Medidas')}
     <div class="card"><h2>Treinos</h2>${trs.length ? trs.map(t => `<div class="item" data-vt="${t.id}" style="cursor:pointer"><div class="meio"><b>${esc(t.nome)}</b><span class="peq mudo">${[...new Set(t.itens.map(i => i.div))].join(' ')} · ${t.itens.length} exercício(s)${t.troca ? ` · trocar em ${br(t.troca)}` : ''}</span></div>${treinoValidade(t)}</div>`).join('') : '<div class="vazio">Nenhum treino ainda.</div>'}</div>
     <div class="card"><h2>Vendas e pagamentos</h2><p class="peq mudo" style="margin:-4px 0 4px">Toque numa venda para ver recibo, corrigir ou cancelar.</p>${pags.length ? pags.map(p => `<div class="item" data-pag="${p.id}" style="cursor:pointer;${p.situacao === 'cancelado' ? 'opacity:.6' : ''}"><div class="meio"><b>${esc(p.desc)}</b><span class="peq mudo">${p.situacao === 'pago' ? `${br(p.data)} · ${esc(p.forma)}` : p.situacao === 'cancelado' ? `cancelada em ${br(p.canceladoEm)}${p.motivoCancel ? ' · ' + esc(p.motivoCancel) : ''}` : 'pendente'}</span></div>
       <b class="num" style="${p.situacao === 'cancelado' ? 'text-decoration:line-through' : ''}">${brl(p.valor)}</b>${p.situacao === 'pendente' ? `<button class="sec" data-receber="${p.id}" style="padding:9px 12px">Recebi</button>` : `<span class="mudo">›</span>`}</div>`).join('') : '<div class="vazio">Nenhuma venda.</div>'}</div>`;
@@ -739,7 +773,8 @@ function tEditarTreino() {
     const a = arg || {};
     const base = a.id ? D.treinos.lista.find(t => t.id === a.id) : a.copiar ? D.treinos.lista.find(t => t.id === a.copiar) : null;
     T = base ? JSON.parse(JSON.stringify(base)) : { modelo: !!a.modelo, alunoId: a.alunoId || '', nome: '', objetivo: '', inicio: hoje(), troca: somaDias(hoje(), 42), obs: '', situacao: 'ativo', itens: [] };
-    if (a.copiar) { delete T.id; T.modelo = false; T.alunoId = a.alunoId || ''; T.inicio = hoje(); T.troca = somaDias(hoje(), 42); T.situacao = 'ativo'; }
+    if (a.copiar) { delete T.id; T.modelo = false; T.alunoId = a.alunoId || ''; T.inicio = hoje(); T.troca = somaDias(hoje(), 42); T.situacao = 'ativo'; T.peso = ''; T.altura = ''; }
+    if (!T.modelo && !T.id) { const al = aluno(T.alunoId); T.peso = T.peso || al?.peso || ''; T.altura = T.altura || al?.altura || ''; }
     if (!T.itens.length) T.itens.push({ div: 'A', exId: '', exNome: '', s: '3', r: '12', c: '', d: '60s', o: '' });
     T._arg = arg;
   }
@@ -754,7 +789,9 @@ function tEditarTreino() {
       <label for="tn" ${T.modelo ? 'style="margin-top:0"' : ''}>Nome do treino *</label><input id="tn" placeholder="ex.: Hipertrofia — fase 1" value="${esc(T.nome)}">
       <label for="to">Objetivo</label><input id="to" placeholder="ex.: ganhar força" value="${esc(T.objetivo)}">
       ${T.modelo ? '' : `<div class="col2"><div><label for="ti">Início</label><input id="ti" type="date" value="${esc(T.inicio)}"></div><div><label for="tt">Trocar em</label><input id="tt" type="date" value="${esc(T.troca)}"></div></div>
-      <div class="seg" style="margin-top:8px">${[4, 6, 8, 12].map(s => `<button data-sem="${s}">${s} semanas</button>`).join('')}</div>`}
+      <div class="seg" style="margin-top:8px">${[4, 6, 8, 12].map(s => `<button data-sem="${s}">${s} semanas</button>`).join('')}</div>
+      <div class="col2"><div><label for="tpe">Peso (kg)</label><input id="tpe" inputmode="decimal" placeholder="ex.: 72,5" value="${esc(T.peso || '')}"></div><div><label for="tal">Altura</label><input id="tal" inputmode="decimal" placeholder="ex.: 1,75" value="${esc(T.altura || '')}"></div></div>
+      <p class="peq mudo" id="timc" style="margin:6px 0 0">${(i => i ? `IMC ${i.txt} (${i.cls})` : 'Peso, altura e IMC saem na ficha do treino.')(calcImc(T.peso, T.altura))}</p>`}
       ${!T.id && !T.modelo && modelos.length ? `<label for="tm">Começar de um modelo</label><select id="tm"><option value="">— em branco —</option>${modelos.map(m => `<option value="${m.id}">${esc(m.nome)}</option>`).join('')}</select>` : ''}
       ${T.id && !T.modelo ? `<label for="ts">Situação</label><select id="ts"><option value="ativo" ${T.situacao !== 'encerrado' ? 'selected' : ''}>Ativo</option><option value="encerrado" ${T.situacao === 'encerrado' ? 'selected' : ''}>Encerrado</option></select>` : ''}
       <label for="tob">Observações para o aluno</label><textarea id="tob" rows="2" placeholder="ex.: aquecer 10 minutos antes">${esc(T.obs)}</textarea></div>
@@ -773,6 +810,7 @@ ligar.editarTreino = () => {
   const ler = () => {
     if (g('#ta')) T.alunoId = g('#ta').value; T.nome = g('#tn').value; T.objetivo = g('#to').value; T.obs = g('#tob').value;
     if (g('#ti')) T.inicio = g('#ti').value; if (g('#tt')) T.troca = g('#tt').value; if (g('#ts')) T.situacao = g('#ts').value;
+    if (g('#tpe')) { T.peso = g('#tpe').value.trim(); T.altura = g('#tal').value.trim(); }
     A.querySelectorAll('[data-i]').forEach(el => { const it = T.itens[+el.dataset.i]; el.querySelectorAll('[data-c]').forEach(c => { it[c.dataset.c] = c.value; }); const ex = D.exercicios.lista.find(e => e.id === it.exId); if (ex) it.exNome = ex.nome; });
   };
   const re = () => { ler(); desenhar(); };
@@ -785,6 +823,8 @@ ligar.editarTreino = () => {
   A.querySelectorAll('[data-sem]').forEach(b => b.onclick = () => { ler(); T.troca = somaDias(T.inicio || hoje(), +b.dataset.sem * 7); desenhar(); });
   g('#tm') && (g('#tm').onchange = () => { ler(); const m = D.treinos.lista.find(t => t.id === g('#tm').value); if (!m) return; T.itens = JSON.parse(JSON.stringify(m.itens)); if (!T.nome) T.nome = m.nome; if (!T.objetivo) T.objetivo = m.objetivo; if (!T.obs) T.obs = m.obs; desenhar(); toast('Modelo aplicado.'); });
   A.querySelectorAll('select[data-c=exId]').forEach(s => s.onchange = re);
+  g('#ta') && (g('#ta').onchange = () => { ler(); const al = aluno(T.alunoId); if (al) { if (!T.peso) T.peso = al.peso || ''; if (!T.altura) T.altura = al.altura || ''; } desenhar(); });
+  if (g('#tpe')) g('#tpe').oninput = g('#tal').oninput = () => { const i = calcImc(g('#tpe').value, g('#tal').value); g('#timc').textContent = i ? `IMC ${i.txt} (${i.cls})` : 'Peso, altura e IMC saem na ficha do treino.'; };
   g('#tok').onclick = () => {
     ler(); const erro = m => { g('#terro').textContent = m; };
     if (!T.modelo && !aluno(T.alunoId)) return erro('Escolha o aluno.');
@@ -793,13 +833,15 @@ ligar.editarTreino = () => {
     if (!T.modelo && T.inicio && T.troca && T.troca < T.inicio) return erro('A data de troca precisa ser depois do início.');
     const novo = { ...T, itens, nome: T.nome.trim(), atualizado: hoje() }; delete novo._arg;
     if (novo.id) { const k = D.treinos.lista.findIndex(t => t.id === novo.id); D.treinos.lista[k] = novo; } else { novo.id = uid(); novo.criado = hoje(); D.treinos.lista.push(novo); }
+    const al = !novo.modelo && aluno(novo.alunoId);
+    if (al && (novo.peso || novo.altura) && (al.peso !== novo.peso || al.altura !== novo.altura) && (!al.medidasEm || (novo.inicio || hoje()) >= al.medidasEm)) { if (novo.peso) al.peso = novo.peso; if (novo.altura) al.altura = novo.altura; al.medidasEm = novo.inicio || hoje(); salvar('alunos'); }
     salvar('treinos'); T = null; toast('Treino salvo.'); pilha.pop(); ir('verTreino', novo.id, false);
   };
 };
 function textoTreino(t) {
   const porDiv = {}; t.itens.forEach(i => (porDiv[i.div] = porDiv[i.div] || []).push(i));
   const a = aluno(t.alunoId);
-  return `*${t.nome}*${a ? ` — ${a.nome}` : ''}\n` + (t.objetivo ? `Objetivo: ${t.objetivo}\n` : '') + (!t.modelo && t.troca ? `Trocar em: ${br(t.troca)}\n` : '')
+  return `*${t.nome}*${a ? ` — ${a.nome}` : ''}\n` + (t.objetivo ? `Objetivo: ${t.objetivo}\n` : '') + (!t.modelo && t.troca ? `Trocar em: ${br(t.troca)}\n` : '') + (t.modelo ? '' : (i => [fmtPeso(t.peso) && `Peso: ${fmtPeso(t.peso)}`, fmtAltura(t.altura) && `Altura: ${fmtAltura(t.altura)}`, i && `IMC: ${i.txt} (${i.cls})`].filter(Boolean).join(' · '))(calcImc(t.peso, t.altura)).replace(/.+/, '$&\n'))
     + Object.entries(porDiv).map(([dv, l]) => `\n*Treino ${dv}*\n` + l.map((i, k) => `${k + 1}. ${i.exNome}${i.s || i.r ? ` — ${i.s || ''}${i.s && i.r ? 'x' : ''}${i.r || ''}` : ''}${i.c ? ` — ${i.c}` : ''}${i.d ? ` — descanso ${i.d}` : ''}${i.o ? ` (${i.o})` : ''}${(y => y ? `\n   Vídeo: https://youtu.be/${y}` : '')(idYoutube(D.exercicios.lista.find(e => e.id === i.exId)?.yt))}`).join('\n')).join('\n')
     + (t.obs ? `\n\nObservações: ${t.obs}` : '') + `\n\nBom treino!${D.config.negocio ? `\n${D.config.negocio}` : ''}`;
 }
@@ -820,9 +862,13 @@ async function pdfTreino(t) {
   doc.setFillColor(...AZUL); doc.rect(0, 0, W, 24, 'F');
   doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text(latin(D.config.negocio || 'Personal'), M, 11);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text('Ficha de treino' + (D.config.telefone ? '  |  WhatsApp ' + latin(D.config.telefone) : ''), M, 18);
+  if (D.config.logo) { const tm = await tamanhoImg(D.config.logo); if (tm) { const hh = 18, ww = Math.min(46, hh * tm.w / tm.h), hr = ww * tm.h / tm.w, bx = W - M - ww - 3;
+    doc.setFillColor(255, 255, 255); doc.roundedRect(bx, 2, ww + 3, 20, 2, 2, 'F');
+    try { doc.addImage(D.config.logo, D.config.logo.startsWith('data:image/png') ? 'PNG' : 'JPEG', bx + 1.5, 3 + (hh - hr) / 2, ww, hr); } catch {} } }
   doc.setTextColor(20, 24, 33); doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.text(latin(t.nome), M, 36);
   let y = 43; doc.setFontSize(10.5);
-  const info = [['Aluno', a?.nome], ['Objetivo', t.objetivo], ['Início', t.modelo ? '' : br(t.inicio)], ['Trocar em', t.modelo ? '' : br(t.troca)]].filter(([, v]) => v && v !== '—');
+  const imc = t.modelo ? null : calcImc(t.peso, t.altura);
+  const info = [['Aluno', a?.nome], ['Objetivo', t.objetivo], ['Início', t.modelo ? '' : br(t.inicio)], ['Trocar em', t.modelo ? '' : br(t.troca)], ['Peso', t.modelo ? '' : fmtPeso(t.peso)], ['Altura', t.modelo ? '' : fmtAltura(t.altura)], ['IMC', imc ? `${imc.txt} (${imc.cls})` : '']].filter(([, v]) => v && v !== '—');
   info.forEach(([r, v], i) => { const x = M + (i % 2) * ((W - 2 * M) / 2), yy = y + Math.floor(i / 2) * 6; doc.setFont('helvetica', 'bold'); doc.text(r + ':', x, yy); const lw = doc.getTextWidth(r + ':') + 2; doc.setFont('helvetica', 'normal'); doc.text(latin(v), x + lw, yy); });
   y += Math.ceil(info.length / 2) * 6 + 3;
   const porDiv = {}; t.itens.forEach(i => (porDiv[i.div] = porDiv[i.div] || []).push(i));
@@ -875,6 +921,7 @@ function tVerTreino() {
     <div class="col2" style="margin-bottom:10px"><button id="tpdf">${NATIVO ? 'PDF: enviar ou imprimir' : 'Enviar PDF'}</button>${NATIVO ? `<button class="sec" id="tcp">Copiar texto</button>` : '<button class="sec" id="tpdfb">Baixar / imprimir PDF</button>'}</div>
     <div class="col2" style="margin-bottom:12px">${w ? `<a class="bt whats" href="${w}" target="_blank" rel="noopener">WhatsApp (texto)</a>` : '<button class="sec" disabled>Sem WhatsApp</button>'}${NATIVO ? '' : '<button class="sec" id="tcp">Copiar texto</button>'}</div>
     ${!t.modelo && (t.inicio || t.troca) ? `<div class="card lin"><span class="mudo peq">Início ${br(t.inicio)}</span><span class="peq"><b>Trocar em ${br(t.troca)}</b></span></div>` : ''}
+    ${t.modelo ? '' : cartaoMedidas(t.peso, t.altura)}
     ${Object.entries(porDiv).map(([dv, l]) => `<div class="card"><h2>Treino ${dv}</h2><table class="tabt"><thead><tr><th>Exercício</th><th>Séries</th><th>Rep.</th><th>Carga</th><th>Desc.</th></tr></thead><tbody>
       ${l.map(i => `<tr><td><div style="display:flex;gap:8px;align-items:center;cursor:pointer" data-como="${esc(i.exId)}" data-nome="${esc(i.exNome)}"><span data-mini="${esc(i.exId)}" style="flex:none;width:46px;height:46px;border-radius:10px;overflow:hidden;background:var(--linha)"></span><span><b style="color:var(--pri)">${esc(i.exNome)}</b>${i.o ? `<div class="peq mudo">${esc(i.o)}</div>` : ''}</span></div></td><td class="num">${esc(i.s || '—')}</td><td class="num">${esc(i.r || '—')}</td><td>${esc(i.c || '—')}</td><td>${esc(i.d || '—')}</td></tr>`).join('')}</tbody></table></div>`).join('')}
     <p class="peq mudo" style="margin:-4px 0 12px;text-align:center">Toque no exercício para ver como fazer.</p>
@@ -944,7 +991,11 @@ function tMais() {
   const c = D.config;
   const aba = (v, t) => `<button data-am="${v}" class="${abaMais === v ? 'on' : ''}">${t}</button>`;
   let corpo = '';
-  if (abaMais === 'negocio') corpo = `<div class="card"><label for="cn" style="margin-top:0">Seu nome ou do negócio</label><input id="cn" value="${esc(c.negocio)}" placeholder="aparece nos recibos e treinos">
+  if (abaMais === 'negocio') corpo = `<div class="card"><h2>Sua logo</h2><p class="peq mudo" style="margin-top:0">Aparece no início do app e na ficha de treino (PDF). Use PNG ou JPG; de preferência com fundo transparente ou branco.</p>
+    ${c.logo ? `<img class="logo-prev" src="${c.logo}" alt="Sua logo">` : '<div class="vazio" style="padding:14px">Nenhuma logo ainda.</div>'}
+    <input id="clogo" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+    <div class="col2"><button class="sec" id="clogob">${c.logo ? 'Trocar logo' : 'Escolher logo'}</button>${c.logo ? '<button class="perigo" id="clogox">Tirar logo</button>' : ''}</div></div>
+    <div class="card"><label for="cn" style="margin-top:0">Seu nome ou do negócio</label><input id="cn" value="${esc(c.negocio)}" placeholder="aparece nos recibos e treinos">
     <label for="ct">Seu WhatsApp</label><input id="ct" inputmode="tel" value="${esc(c.telefone)}"><label for="cp2">Chave Pix</label><input id="cp2" value="${esc(c.pix)}" placeholder="vai junto na mensagem de cobrança">
     <button id="csal" style="width:100%;margin-top:14px">Salvar</button></div>`;
   if (abaMais === 'precos') corpo = `<div class="card"><h2>Serviços (preço por mês)</h2>${c.servicos.map((s, i) => `<div class="lin" style="margin-bottom:8px"><input data-sn="${i}" value="${esc(s.nome)}" aria-label="Nome do serviço"><input data-sp="${i}" value="${String(s.preco).replace('.', ',')}" inputmode="decimal" style="max-width:110px" aria-label="Preço por mês"><button class="fan" data-sx="${i}" style="color:var(--perigo)" aria-label="Tirar">✕</button></div>`).join('')}
@@ -970,6 +1021,10 @@ ligar.mais = () => {
   A.querySelectorAll('[data-am]').forEach(b => b.onclick = () => { abaMais = b.dataset.am; desenhar(); });
   g('#chkv')?.addEventListener('click', async () => { toast('Procurando…'); const t = await buscarTelasNovas(true); await checarVersao(); if (!t && !versaoNova) toast('Você já está com tudo atualizado.'); desenhar(); });
   g('#aplicar')?.addEventListener('click', () => location.reload());
+  g('#clogob')?.addEventListener('click', () => g('#clogo').click());
+  g('#clogo')?.addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; if (f.size > 15 * 1024 * 1024) return toast('Imagem muito grande (máximo 15 MB).');
+    try { const antes = c.logo; const r = await reduzirImagem(f); c.logo = r.url; salvar('config'); desenhar(); toast('Logo salva.', { rotulo: 'Desfazer', fn: () => { c.logo = antes; if (!antes) delete c.logo; salvar('config'); desenhar(); } }); } catch { toast('Não consegui abrir essa imagem.'); } });
+  g('#clogox')?.addEventListener('click', () => { const antes = c.logo; delete c.logo; salvar('config'); desenhar(); toast('Logo tirada.', { rotulo: 'Desfazer', fn: () => { c.logo = antes; salvar('config'); desenhar(); } }); });
   g('#csal')?.addEventListener('click', () => { c.negocio = g('#cn').value.trim(); c.telefone = g('#ct').value.trim(); c.pix = g('#cp2').value.trim(); salvar('config'); toast('Salvo.'); });
   if (abaMais === 'precos') {
     const lerP = () => { c.servicos.forEach((s, i) => { s.nome = g(`[data-sn="${i}"]`).value.trim() || s.nome; s.preco = centavos(g(`[data-sp="${i}"]`).value) / 100; }); c.planos.forEach((p, i) => { p.nome = g(`[data-pn="${i}"]`).value.trim() || p.nome; p.meses = Math.max(1, parseInt(g(`[data-pm="${i}"]`).value, 10) || 1); p.desc = Math.min(100, Math.max(0, Number(String(g(`[data-pd="${i}"]`).value).replace(',', '.')) || 0)); }); };
@@ -1011,7 +1066,7 @@ function carregarExemplo() {
   const nomes = [['Ana Ribeiro', '11987650001'], ['Bruno Costa', '11987650002'], ['Carla Mendes', '11987650003'], ['Diego Alves', '11987650004'], ['Elisa Rocha', '11987650005'], ['Felipe Nunes', '11987650006']];
   const h = hoje(), venc = [-6, 3, 0, 25, 40, -2];
   nomes.forEach(([nome, tel], k) => {
-    const a = { id: uid(), nome, tel, ativo: true, criado: somaDias(h, -90), obs: k === 1 ? 'Dor leve no ombro direito' : '' }; D.alunos.lista.push(a);
+    const a = { id: uid(), nome, tel, ativo: true, criado: somaDias(h, -90), obs: k === 1 ? 'Dor leve no ombro direito' : '', peso: ['62', '84,5', '58', '91', '66', '77'][k], altura: ['1,65', '1,80', '1,60', '1,76', '1,70', '1,82'][k] }; D.alunos.lista.push(a);
     const pl = D.config.planos[k % 2 ? 0 : 1], sv = D.config.servicos[k % 3 === 2 ? 1 : 0], v = valorPlano(sv.id, pl.id);
     const fim = somaDias(h, venc[k]), ini = somaMeses(fim, -pl.meses);
     const s = { id: uid(), alunoId: a.id, servicoId: sv.id, servicoNome: sv.nome, planoId: pl.id, planoNome: pl.nome, meses: pl.meses, inicio: ini, venc: fim, valor: v.total, descExtra: 0, motivo: '', criado: ini };
@@ -1024,7 +1079,7 @@ function carregarExemplo() {
     it('B', 'Agachamento livre', '4', '10', '30 kg', '90s', 'coluna reta'), it('B', 'Leg press', '4', '12', '100 kg', '60s'), it('B', 'Prancha', '3', '30s', '', '30s'),
     it('C', 'Puxada frontal', '4', '10', '35 kg', '60s'), it('C', 'Remada baixa', '3', '12', '30 kg', '60s'), it('C', 'Rosca direta', '3', '12', '10 kg', '45s')];
   D.treinos.lista.push({ id: uid(), modelo: true, alunoId: '', nome: 'Iniciante ABC', objetivo: 'Adaptação', obs: 'Aquecer 10 minutos antes.', situacao: 'ativo', itens, criado: h, atualizado: h });
-  D.alunos.lista.slice(0, 3).forEach((a, k) => D.treinos.lista.push({ id: uid(), modelo: false, alunoId: a.id, nome: k ? 'Hipertrofia — fase 1' : 'Força — fase 2', objetivo: k ? 'Ganhar massa' : 'Ganhar força', inicio: somaDias(h, -40 + k * 10), troca: somaDias(h, [-1, 5, 20][k]), obs: 'Aquecer 10 minutos antes.', situacao: 'ativo', itens: JSON.parse(JSON.stringify(itens)), criado: somaDias(h, -40), atualizado: h }));
+  D.alunos.lista.slice(0, 3).forEach((a, k) => D.treinos.lista.push({ id: uid(), modelo: false, alunoId: a.id, nome: k ? 'Hipertrofia — fase 1' : 'Força — fase 2', objetivo: k ? 'Ganhar massa' : 'Ganhar força', inicio: somaDias(h, -40 + k * 10), troca: somaDias(h, [-1, 5, 20][k]), obs: 'Aquecer 10 minutos antes.', peso: a.peso, altura: a.altura, situacao: 'ativo', itens: JSON.parse(JSON.stringify(itens)), criado: somaDias(h, -40), atualizado: h }));
   salvar(...PARTES); toast('Dados de exemplo carregados.'); ir('inicio', null, false);
 }
 
