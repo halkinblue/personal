@@ -5,7 +5,7 @@
 <script>
 // Atualização sem reinstalar (só no app Android): usa a versão das telas baixada do GitHub, se for mais nova.
 // Proteção: se a versão baixada não terminar de abrir, na próxima vez volta para a que veio instalada.
-window.VERSAO_WEB = '2026.12.15.01';
+window.VERSAO_WEB = '2026.12.15.02';
 window.VERSAO_APK_INSTALADA = window.VERSAO_APK_INSTALADA || '__VERSAO_APP__';
 (function () {
   try {
@@ -62,6 +62,8 @@ label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
 <style>
 .topo{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:22px 2px 14px}
 .marca{font-size:12px;font-weight:800;color:var(--pri);letter-spacing:.02em}
+.ajt summary{cursor:pointer;display:flex;flex-direction:column;gap:2px;list-style:none}.ajt summary::-webkit-details-marker{display:none}.ajt[open] summary{margin-bottom:6px}
+.ajh{font-size:15px;margin:14px 0 4px}.ajol{margin:0;padding-left:20px;line-height:1.5}.ajol li{margin:3px 0}.ajf{border-top:1px solid var(--linha);padding:10px 0}.ajf summary{cursor:pointer}
 .logo-topo{height:52px;max-width:130px;object-fit:contain;border-radius:10px;flex:none}
 .logo-prev{max-height:110px;max-width:220px;object-fit:contain;display:block;margin:6px 0 10px;border-radius:10px;border:1px solid var(--linha);padding:6px;background:#fff}
 .medidas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
@@ -270,7 +272,7 @@ async function conectar() {
 // ================= exercícios: animação padrão, dica, YouTube e anexo próprio =================
 // Animações montadas com as fotos de posição inicial e final da free-exercise-db (domínio público); dicas escritas para o app.
 
-const normaliza = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+const normaliza = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const EX_PADRAO_N = Object.fromEntries(Object.entries(EX_PADRAO).map(([k, v]) => [normaliza(k), v]));
 function completarExercicios() { // dá animação e dica aos exercícios que ainda não têm (não mexe no que o usuário mudou)
   let mudou = false;
@@ -854,7 +856,7 @@ function carregarPdf() {
   return libPdf;
 }
 const latin = v => String(v ?? '').replace(/[—–]/g, '-').replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/…/g, '...').replace(/[^\x00-\xFF]/g, '');
-const nomeArquivo = t => ('Treino ' + (aluno(t.alunoId)?.nome || '') + ' ' + t.nome).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ._-]/g, '').trim().replace(/\s+/g, '-').slice(0, 80) + '.pdf';
+const nomeArquivo = t => ('Treino ' + (aluno(t.alunoId)?.nome || '') + ' ' + t.nome).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 ._-]/g, '').trim().replace(/\s+/g, '-').slice(0, 80) + '.pdf';
 async function pdfTreino(t) {
   await carregarPdf();
   const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit: 'mm', format: 'a4' });
@@ -986,11 +988,85 @@ function modalExercicio(e, depois) {
 }
 
 // ================= Mais =================
+// ---------- ajuda ----------
+const AJUDA = [
+  ['Começar', 'O que fazer nos primeiros minutos.', [
+    ['Deixar o app com a sua cara', ['Abra Mais → Meu negócio.', 'Toque em "Escolher logo" e escolha a imagem da sua logo.', 'Preencha seu nome (ou do negócio), seu WhatsApp e a chave Pix e toque em "Salvar".']],
+    ['Conferir preços e planos', ['Abra Mais → Preços e planos.', 'Ajuste o nome e o preço por mês de cada serviço. Use "+ Serviço" para criar outro.', 'Ajuste os planos (quantos meses e o desconto). Use "+ Plano" para criar outro.', 'Toque em "Salvar preços e planos".']],
+    ['Testar antes com dados de exemplo', ['Em Mais → Dados, toque em "Dados de exemplo" para ver o app funcionando com alunos fictícios.', 'Para começar de verdade, use "Apagar tudo". Logo depois ainda dá para voltar atrás.']],
+  ]],
+  ['Alunos', 'Cadastro, medidas e ficha de cada aluno.', [
+    ['Cadastrar um aluno', ['Toque em Alunos e em "+ Novo aluno".', 'Preencha o nome. O WhatsApp com DDD ajuda a cobrar e enviar treinos.', 'Se quiser, informe peso e altura: o IMC aparece na hora.', 'Toque em "Salvar".']],
+    ['Abrir a ficha do aluno', ['Em Alunos, toque no nome.', 'A ficha mostra o plano atual, as medidas, os treinos e todas as vendas e pagamentos.']],
+    ['Corrigir os dados do aluno', ['Na ficha, toque em "Editar", corrija e salve.']],
+  ]],
+  ['Vender um plano ou avulso', 'Registrar a venda e o pagamento.', [
+    ['Vender um plano', ['Toque no botão + (Venda) no meio da barra de baixo.', 'Escolha "Plano", o aluno, o serviço e o plano. O valor é calculado sozinho.', 'Para dar desconto, preencha "Desconto extra (R$)" e o motivo.', 'Em Pagamento, escolha "Recebido agora" (e a forma) ou "Vai pagar depois".', 'Toque em "Confirmar venda". Dá para mandar o recibo pelo WhatsApp em seguida.']],
+    ['Venda avulsa (aula avulsa, produto)', ['Na Venda, escolha "Avulsa", preencha a descrição e o valor e confirme.']],
+    ['Começar de novo uma venda', ['Na tela de Venda, toque em "Limpar".']],
+  ]],
+  ['Receber e cobrar', 'Pagamentos pendentes, cobrança e recibo.', [
+    ['Cobrar um aluno', ['No Início, a lista "Para cobrar" mostra quem venceu ou vai vencer.', 'Toque em "Cobrar": abre o WhatsApp com a mensagem pronta.']],
+    ['Marcar que o aluno pagou', ['No Início (Pagamentos pendentes) ou na ficha do aluno, toque em "Recebi".', 'Escolha a forma de pagamento e confirme.']],
+    ['Mandar um recibo', ['Na ficha do aluno ou em Vendas, toque na venda e depois em "Recibo".']],
+  ]],
+  ['Renovar', 'Continuar o plano do aluno.', [
+    ['Renovar com o mesmo plano', ['Na ficha do aluno, toque em "Renovar igual". Ou no Início, em "Renovar".', 'Confira e toque em "Confirmar renovação". O novo período começa no vencimento (se o atraso for de até 30 dias) ou hoje.']],
+    ['Renovar com outro plano', ['Na ficha, toque em "Outra venda" e escolha o serviço e o plano novos.']],
+  ]],
+  ['Corrigir ou cancelar uma venda', 'Quando algo foi lançado errado.', [
+    ['Corrigir uma venda', ['Toque na venda (na ficha do aluno ou em Vendas).', 'Toque em "Corrigir venda": dá para mudar serviço, plano, início e valor. O vencimento é recalculado.', 'Escreva o motivo e toque em "Salvar correção".']],
+    ['Corrigir a forma ou a data do pagamento', ['Toque na venda e em "Corrigir forma ou data".', 'Se marcou "Recebi" sem querer, use "Não recebi: voltar para pendente".']],
+    ['Cancelar uma venda', ['Toque na venda e em "Cancelar esta venda". O dinheiro sai do caixa e o plano deixa de valer.', 'Se cancelou por engano, toque na venda de novo e em "Desfazer o cancelamento".']],
+    ['Ver todas as vendas', ['No Início, em "Últimas vendas", toque em "Ver todas". Dá para buscar e filtrar por recebidas, pendentes e canceladas.']],
+  ]],
+  ['Treinos', 'Montar, enviar e reaproveitar treinos.', [
+    ['Montar um treino', ['Na ficha do aluno, toque em "Montar treino" (ou em Treinos).', 'Dê um nome e o objetivo. Peso e altura já vêm do cadastro do aluno.', 'Use "+ Divisão" para criar o Treino A, B, C… e "+ Exercício no treino" para cada exercício.', 'Preencha séries, repetições, carga e descanso e toque em "Salvar treino".']],
+    ['Enviar o treino ao aluno', ['Abra o treino e toque em "Enviar PDF" (ficha com sua logo, peso, altura e IMC).', 'Ou "WhatsApp (texto)" para mandar como mensagem, ou "Baixar / imprimir PDF".']],
+    ['Mostrar como fazer um exercício', ['No treino, toque na foto ou no nome do exercício: abre a animação, a dica e o vídeo, se tiver.']],
+    ['Reaproveitar um treino', ['Abra o treino e toque em "Salvar como modelo".', 'Ao montar o próximo treino, escolha o modelo para começar dele.']],
+  ]],
+  ['Exercícios', 'A lista de exercícios, com vídeos e GIFs.', [
+    ['Colocar vídeo ou GIF num exercício', ['Abra Mais → Exercícios e toque no exercício.', 'Cole um link do YouTube, ou anexe um vídeo ou GIF seu (até 4 MB).', 'Escreva a dica de como fazer e salve.']],
+    ['Criar um exercício novo', ['Em Mais → Exercícios, toque em "+ Exercício novo".']],
+  ]],
+  ['Cópia de segurança e trocar de celular', 'Para não perder os dados.', [
+    ['Fazer uma cópia de segurança', ['Abra Mais → Dados.', 'Toque em "Enviar para o Drive" e escolha o Google Drive (ou "Baixar cópia").', 'Faça isso de vez em quando, por exemplo uma vez por semana.']],
+    ['Levar tudo para outro celular', ['No celular antigo, faça a cópia e envie para o Drive.', 'No celular novo, instale o app, abra Mais → Dados e, em "Restaurar uma cópia", escolha o arquivo salvo.']],
+    ['Voltar atrás depois de apagar ou restaurar', ['Em Mais → Dados, toque em "Voltar ao que era antes".']],
+  ]],
+  ['Instalar e atualizar', 'App no celular e versões novas.', [
+    ['Instalar pelo navegador', ['No Chrome, toque nos três pontinhos e em "Instalar app" (ou "Adicionar à tela inicial").']],
+    ['Atualizar o app', ['As melhorias chegam sozinhas: quando aparecer "Aplicar atualização", toque para usar a versão nova.', 'Em Mais → Dados → "Sobre o app" você vê a versão e pode procurar atualização.']],
+  ]],
+];
+const AJUDA_FAQ = [
+  ['Apaguei ou cancelei algo sem querer.', 'Logo depois aparece um aviso com "Desfazer" no alto da tela. Para vendas canceladas, toque na venda e em "Desfazer o cancelamento".'],
+  ['O aluno pagou com outra forma de pagamento.', 'Toque na venda e em "Corrigir forma ou data".'],
+  ['Mudei o preço. Quem já tem plano paga mais?', 'Não. O preço novo vale para as próximas vendas e renovações.'],
+  ['Se eu limpar o navegador perco os dados?', 'No navegador, sim, pode perder. Use o app instalado e faça cópias de segurança em Mais → Dados.'],
+  ['Como dou desconto?', 'Na venda, preencha "Desconto extra (R$)" e o motivo do desconto.'],
+];
+const semAcento = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function corpoAjuda() {
+  return `<div class="card"><input id="ajb" type="search" placeholder="O que você quer fazer? Ex.: cancelar venda" autocomplete="off"><p class="peq mudo" id="ajnada" style="margin:8px 0 0;display:none">Nada encontrado. Tente outra palavra.</p></div>
+    ${AJUDA.map(([t, r, ps]) => `<details class="card ajt" data-b="${esc(semAcento([t, r, ...ps.flat(2)].join(' ')))}"><summary><b>${esc(t)}</b><span class="peq mudo">${esc(r)}</span></summary>
+      ${ps.map(([pt, ss]) => `<h3 class="ajh">${esc(pt)}</h3><ol class="ajol">${ss.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`).join('')}</details>`).join('')}
+    <div class="card" id="ajfaq"><h2>Perguntas comuns</h2>${AJUDA_FAQ.map(([p, r]) => `<details class="ajf" data-b="${esc(semAcento(p + ' ' + r))}"><summary><b>${esc(p)}</b></summary><p class="peq" style="margin:6px 0 0">${esc(r)}</p></details>`).join('')}</div>`;
+}
+function ligarAjuda(A) {
+  const c = A.querySelector('#ajb'); if (!c) return;
+  c.oninput = () => { const q = semAcento(c.value).trim().split(/\s+/).filter(Boolean); let n = 0;
+    A.querySelectorAll('[data-b]').forEach(el => { const ok = q.every(w => el.dataset.b.includes(w)); el.style.display = ok ? '' : 'none'; if (ok) n++; el.open = !!q.length && ok; });
+    A.querySelector('#ajfaq').style.display = A.querySelectorAll('#ajfaq [data-b]:not([style*="none"])').length ? '' : 'none';
+    A.querySelector('#ajnada').style.display = n ? 'none' : ''; };
+}
 let abaMais = 'negocio';
 function tMais() {
   const c = D.config;
   const aba = (v, t) => `<button data-am="${v}" class="${abaMais === v ? 'on' : ''}">${t}</button>`;
   let corpo = '';
+  if (abaMais === 'ajuda') corpo = corpoAjuda();
   if (abaMais === 'negocio') corpo = `<div class="card"><h2>Sua logo</h2><p class="peq mudo" style="margin-top:0">Aparece no início do app e na ficha de treino (PDF). Use PNG ou JPG; de preferência com fundo transparente ou branco.</p>
     ${c.logo ? `<img class="logo-prev" src="${c.logo}" alt="Sua logo">` : '<div class="vazio" style="padding:14px">Nenhuma logo ainda.</div>'}
     <input id="clogo" type="file" accept="image/png,image/jpeg,image/webp" hidden>
@@ -1014,7 +1090,7 @@ function tMais() {
     <p class="peq mudo" style="margin:6px 0 0">Telas e funções: versão ${esc(window.VERSAO_WEB || '')}${NATIVO ? ' (atualizam sozinhas pelo GitHub quando há internet)' : ''}.</p>
     ${telasProntas ? `<button id="aplicar" style="width:100%;margin-top:10px">Aplicar atualização ${esc(telasProntas)}</button>` : ''}
     ${versaoNova ? `<a class="bt" href="${LINK_APK}" target="_blank" rel="noopener" style="width:100%;margin-top:10px">Baixar o app novo (${esc(versaoNova)})</a>` : NATIVO ? '<button class="sec" id="chkv" style="width:100%;margin-top:10px">Procurar atualização</button>' : ''}</div>`;
-  return `<div class="topo"><h1>Mais</h1></div><div class="abas">${aba('negocio', 'Meu negócio')}${aba('precos', 'Preços e planos')}${aba('exercicios', 'Exercícios')}${aba('backup', 'Dados')}</div>${corpo}`;
+  return `<div class="topo"><h1>Mais</h1></div><div class="abas">${aba('negocio', 'Meu negócio')}${aba('precos', 'Preços e planos')}${aba('exercicios', 'Exercícios')}${aba('backup', 'Dados')}${aba('ajuda', 'Ajuda')}</div>${corpo}`;
 }
 ligar.mais = () => {
   const A = $('#app'), g = id => A.querySelector(id), c = D.config;
@@ -1037,6 +1113,7 @@ ligar.mais = () => {
   g('#exnovo')?.addEventListener('click', () => modalExercicio(null, desenhar));
   A.querySelectorAll('[data-exe]').forEach(b => b.onclick = () => modalExercicio(D.exercicios.lista.find(e => e.id === b.dataset.exe), desenhar));
   if (abaMais === 'exercicios') preencherMiniaturas(A);
+  if (abaMais === 'ajuda') ligarAjuda(A);
   const arquivoBackup = async () => new File([JSON.stringify({ formato: 'personal-backup', criado: new Date().toISOString(), dados: limpo(), midias: await todasMidias() })], `personal-backup-${hoje()}.json`, { type: 'application/json' });
   const compartilharNativo = async () => {
     const FS = PL('Filesystem'), SH = PL('Share'); const f = await arquivoBackup();
