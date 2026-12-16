@@ -5,7 +5,7 @@
 <script>
 // Atualização sem reinstalar (só no app Android): usa a versão das telas baixada do GitHub, se for mais nova.
 // Proteção: se a versão baixada não terminar de abrir, na próxima vez volta para a que veio instalada.
-window.VERSAO_WEB = '2026.12.15.03';
+window.VERSAO_WEB = '2026.12.15.04';
 window.VERSAO_APK_INSTALADA = window.VERSAO_APK_INSTALADA || '__VERSAO_APP__';
 (function () {
   try {
@@ -438,8 +438,8 @@ function tInicio() {
   const hr = new Date().getHours();
   return `<div class="topo"><div style="display:flex;gap:12px;align-items:center">${D.config.logo ? `<img class="logo-topo" src="${D.config.logo}" alt="">` : ''}<div><div class="marca">${esc(D.config.negocio || 'PERSONAL')}</div><h1>${hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite'}!</h1></div></div>
       <span class="peq mudo">${new Date().toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' })}</span></div>
-    ${!D.alunos.lista.length ? `<div class="card"><h2>Comece por aqui</h2><p class="mudo" style="margin-top:0">Cadastre um aluno e faça a primeira venda, ou veja o app com dados de exemplo.</p>
-      <div class="acoes" style="justify-content:flex-start"><button id="ex-dados" class="sec">Ver com dados de exemplo</button><button id="novo-al">+ Novo aluno</button></div></div>` : ''}
+    ${!D.alunos.lista.length ? `<div class="card"><h2>Comece por aqui</h2><p class="mudo" style="margin-top:0">Comece cadastrando seu primeiro aluno; depois é só fazer a venda e montar o treino.</p>
+      <div class="acoes" style="justify-content:flex-start"><button id="novo-al">+ Novo aluno</button></div></div>` : ''}
     ${cartaoVersaoNova()}${cartaoInstalar()}
     <div class="kpis">
       <div class="kpi forte"><span class="peq mudo">Recebido no mês</span><b class="num">${brl(recMes)}</b><span class="peq mudo">hoje: ${brl(recHoje)}</span></div>
@@ -460,7 +460,6 @@ function tInicio() {
 }
 ligar.inicio = () => {
   const A = $('#app');
-  A.querySelector('#ex-dados')?.addEventListener('click', carregarExemplo);
   A.querySelector('#instalar')?.addEventListener('click', async () => { if (!pedidoInstalar) return; pedidoInstalar.prompt(); const r = await pedidoInstalar.userChoice.catch(() => null); if (r?.outcome === 'accepted') pedidoInstalar = null; desenhar(); });
   A.querySelector('#novo-al')?.addEventListener('click', () => modalAluno(null));
   A.querySelectorAll('[data-ficha]').forEach(b => b.onclick = e => { e.preventDefault(); ir('ficha', b.dataset.ficha); });
@@ -1004,7 +1003,6 @@ const AJUDA = [
   ['Começar', 'O que fazer nos primeiros minutos.', [
     ['Deixar o app com a sua cara', ['Abra Mais → Meu negócio.', 'Toque em "Escolher logo" e escolha a imagem da sua logo.', 'Preencha seu nome (ou do negócio), seu WhatsApp e a chave Pix e toque em "Salvar".']],
     ['Conferir preços e planos', ['Abra Mais → Preços e planos.', 'Ajuste o nome e o preço por mês de cada serviço. Use "+ Serviço" para criar outro.', 'Ajuste os planos (quantos meses e o desconto). Use "+ Plano" para criar outro.', 'Toque em "Salvar preços e planos".']],
-    ['Testar antes com dados de exemplo', ['Em Mais → Dados, toque em "Dados de exemplo" para ver o app funcionando com alunos fictícios.', 'Para começar de verdade, use "Apagar tudo". Logo depois ainda dá para voltar atrás.']],
   ]],
   ['Alunos', 'Cadastro, medidas e ficha de cada aluno.', [
     ['Cadastrar um aluno', ['Toque em Alunos e em "+ Novo aluno".', 'Preencha o nome. O WhatsApp com DDD ajuda a cobrar e enviar treinos.', 'Se quiser, informe peso e altura: o IMC aparece na hora.', 'Toque em "Salvar".']],
@@ -1096,7 +1094,7 @@ function tMais() {
       <label for="barq">Restaurar uma cópia</label><input id="barq" type="file" accept="application/json,.json"></div>
     ${ANTES ? `<div class="card" style="border-color:var(--laranja)"><h2>Voltar atrás</h2><p class="mudo" style="margin-top:0">Guardei como estavam os dados antes de <b>${esc(ANTES.motivo)}</b> (${new Date(ANTES.quando).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}).</p>
       <div class="col2"><button id="bdesf">Voltar ao que era antes</button><button class="sec" id="bdesc">Descartar</button></div></div>` : ''}
-    <div class="card"><h2>Começar de novo</h2><div class="col2"><button class="sec" id="bex">Dados de exemplo</button><button class="perigo" id="bzera">Apagar tudo</button></div></div>`;
+    <div class="card"><h2>Começar de novo</h2><button class="perigo" id="bzera" style="width:100%">Apagar tudo</button></div>`;
   if (abaMais === 'backup') corpo += `<div class="card"><h2>Sobre o app</h2><p class="mudo" style="margin:0">${NATIVO ? `App Android, versão <b>${esc(VERSAO_APP.startsWith('__') ? 'de desenvolvimento' : VERSAO_APP)}</b>.` : 'Versão pelo navegador: atualiza sozinha quando há internet.'}</p>
     <p class="peq mudo" style="margin:6px 0 0">Telas e funções: versão ${esc(window.VERSAO_WEB || '')}${NATIVO ? ' (atualizam sozinhas pelo GitHub quando há internet)' : ''}.</p>
     ${telasProntas ? `<button id="aplicar" style="width:100%;margin-top:10px">Aplicar atualização ${esc(telasProntas)}</button>` : ''}
@@ -1144,32 +1142,9 @@ ligar.mais = () => {
   });
   g('#bdesf')?.addEventListener('click', () => confirmar('Voltar ao que era antes?', 'Os dados de agora serão trocados pelos que estavam antes de ' + esc(ANTES.motivo) + '.', 'Voltar', desfazerAntes, false));
   g('#bdesc')?.addEventListener('click', () => { ANTES = null; gravarAntes(); desenhar(); toast('Descartado.'); });
-  g('#bex')?.addEventListener('click', () => confirmar('Carregar dados de exemplo?', 'Os dados de agora serão trocados por alunos e vendas fictícios. Dá para voltar atrás em Mais → Dados.', 'Carregar', () => { if (D.alunos.lista.length) guardarAntes('carregar dados de exemplo'); carregarExemplo(); }));
   g('#bzera')?.addEventListener('click', () => confirmar('Apagar tudo?', 'Alunos, vendas e treinos serão apagados. Logo depois ainda dá para voltar atrás em Mais → Dados.', 'Apagar tudo', () => { guardarAntes('apagar tudo'); D = PADRAO(); salvar(...PARTES); toast('Tudo apagado.'); ir('inicio', null, false); }));
 };
 
-// ================= exemplo (fictício) =================
-function carregarExemplo() {
-  D = PADRAO(); D.config.negocio = 'Exemplo Personal'; D.config.pix = 'exemplo@email.com';
-  const nomes = [['Ana Ribeiro', '11987650001'], ['Bruno Costa', '11987650002'], ['Carla Mendes', '11987650003'], ['Diego Alves', '11987650004'], ['Elisa Rocha', '11987650005'], ['Felipe Nunes', '11987650006']];
-  const h = hoje(), venc = [-6, 3, 0, 25, 40, -2];
-  nomes.forEach(([nome, tel], k) => {
-    const a = { id: uid(), nome, tel, ativo: true, criado: somaDias(h, -90), obs: k === 1 ? 'Dor leve no ombro direito' : '', peso: ['62', '84,5', '58', '91', '66', '77'][k], altura: ['1,65', '1,80', '1,60', '1,76', '1,70', '1,82'][k] }; D.alunos.lista.push(a);
-    const pl = D.config.planos[k % 2 ? 0 : 1], sv = D.config.servicos[k % 3 === 2 ? 1 : 0], v = valorPlano(sv.id, pl.id);
-    const fim = somaDias(h, venc[k]), ini = somaMeses(fim, -pl.meses);
-    const s = { id: uid(), alunoId: a.id, servicoId: sv.id, servicoNome: sv.nome, planoId: pl.id, planoNome: pl.nome, meses: pl.meses, inicio: ini, venc: fim, valor: v.total, descExtra: 0, motivo: '', criado: ini };
-    D.financeiro.assinaturas.push(s);
-    D.financeiro.pagamentos.push({ id: uid(), alunoId: a.id, assinaturaId: s.id, desc: `${sv.nome} — ${pl.nome} (${br(ini)} a ${br(fim)})`, valor: v.total, situacao: k === 4 ? 'pendente' : 'pago', forma: k === 4 ? '' : D.config.formas[k % 4], data: k === 4 ? '' : (dias(ini, h) > 20 ? somaDias(h, -k * 3) : ini), venc: ini });
-  });
-  const ex = n => D.exercicios.lista.find(e => e.nome === n);
-  const it = (div, n, s, r, c, d, o = '') => ({ div, exId: ex(n).id, exNome: n, s, r, c, d, o });
-  const itens = [it('A', 'Supino reto', '4', '10', '20 kg', '60s'), it('A', 'Desenvolvimento com halteres', '3', '12', '8 kg', '60s'), it('A', 'Tríceps na polia', '3', '12', '20 kg', '45s'),
-    it('B', 'Agachamento livre', '4', '10', '30 kg', '90s', 'coluna reta'), it('B', 'Leg press', '4', '12', '100 kg', '60s'), it('B', 'Prancha', '3', '30s', '', '30s'),
-    it('C', 'Puxada frontal', '4', '10', '35 kg', '60s'), it('C', 'Remada baixa', '3', '12', '30 kg', '60s'), it('C', 'Rosca direta', '3', '12', '10 kg', '45s')];
-  D.treinos.lista.push({ id: uid(), modelo: true, alunoId: '', nome: 'Iniciante ABC', objetivo: 'Adaptação', obs: 'Aquecer 10 minutos antes.', situacao: 'ativo', itens, criado: h, atualizado: h });
-  D.alunos.lista.slice(0, 3).forEach((a, k) => D.treinos.lista.push({ id: uid(), modelo: false, alunoId: a.id, nome: k ? 'Hipertrofia — fase 1' : 'Força — fase 2', objetivo: k ? 'Ganhar massa' : 'Ganhar força', inicio: somaDias(h, -40 + k * 10), troca: somaDias(h, [-1, 5, 20][k]), obs: 'Aquecer 10 minutos antes.', peso: a.peso, altura: a.altura, situacao: 'ativo', itens: JSON.parse(JSON.stringify(itens)), criado: somaDias(h, -40), atualizado: h }));
-  salvar(...PARTES); toast('Dados de exemplo carregados.'); ir('inicio', null, false);
-}
 
 desenhar();
 try { localStorage.removeItem('app-html-tentativa'); } catch {}
