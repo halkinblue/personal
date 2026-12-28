@@ -5,7 +5,7 @@
 <script>
 // Atualização sem reinstalar (só no app Android): usa a versão das telas baixada do GitHub, se for mais nova.
 // Proteção: se a versão baixada não terminar de abrir, na próxima vez volta para a que veio instalada.
-window.VERSAO_WEB = '2026.12.28.01';
+window.VERSAO_WEB = '2026.12.28.02';
 window.VERSAO_APK_INSTALADA = window.VERSAO_APK_INSTALADA || '__VERSAO_APP__';
 (function () {
   try {
@@ -394,7 +394,7 @@ const EX_PADRAO = {"Supino reto": {"gif": "exercicios/supino-reto.gif", "dica": 
 const PADRAO = () => ({
   config: { negocio: '', telefone: '', pix: '', servicos: [{ id: 's1', nome: 'Personal presencial', preco: 300 }, { id: 's2', nome: 'Consultoria online', preco: 150 }],
     planos: [{ id: 'p1', nome: 'Mensal', meses: 1, desc: 0 }, { id: 'p3', nome: 'Trimestral', meses: 3, desc: 10 }, { id: 'p6', nome: 'Semestral', meses: 6, desc: 15 }, { id: 'p12', nome: 'Anual', meses: 12, desc: 20 }],
-    formas: ['Pix', 'Dinheiro', 'Cartão de débito', 'Cartão de crédito'] },
+    formas: ['Pix', 'Dinheiro', 'Cartão de débito', 'Cartão de crédito', 'Mercado Pago (automático)'], formaMp: 1 },
   alunos: { lista: [] }, financeiro: { assinaturas: [], pagamentos: [] }, treinos: { lista: [] },
   acompanhamento: { avaliacoes: [], anamneses: {}, termos: [], vagas: [], fixos: [], perguntas: null, termo: null },
   exercicios: { lista: [['Supino reto','Peito'],['Supino inclinado com halteres','Peito'],['Crucifixo','Peito'],['Flexão de braço','Peito'],['Puxada frontal','Costas'],['Remada baixa','Costas'],['Remada unilateral','Costas'],['Barra fixa','Costas'],['Desenvolvimento com halteres','Ombros'],['Elevação lateral','Ombros'],['Rosca direta','Bíceps'],['Rosca martelo','Bíceps'],['Tríceps na polia','Tríceps'],['Tríceps francês','Tríceps'],['Agachamento livre','Pernas'],['Agachamento goblet','Pernas'],['Leg press','Pernas'],['Cadeira extensora','Pernas'],['Mesa flexora','Pernas'],['Afundo','Pernas'],['Stiff','Pernas'],['Panturrilha em pé','Pernas'],['Elevação pélvica','Glúteos'],['Abdução de quadril','Glúteos'],['Prancha','Abdômen'],['Abdominal supra','Abdômen'],['Elevação de pernas','Abdômen'],['Burpee','Funcional'],['Kettlebell swing','Funcional'],['Polichinelo','Funcional'],['Esteira','Cardio'],['Bicicleta ergométrica','Cardio'],['Pular corda','Cardio'],['Alongamento geral','Mobilidade'], ...EX_EXTRA.map(([n, g]) => [n, g])].map(([nome, grupo]) => ({ id: uid() + Math.random().toString(36).slice(2, 4), nome, grupo, ...(EX_PADRAO[nome] ? { gif: EX_PADRAO[nome].gif || undefined, dica: EX_PADRAO[nome].dica, padraoAplicado: true } : {}) })) }
@@ -480,7 +480,9 @@ async function conectar() {
 
 const normaliza = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const EX_PADRAO_N = Object.fromEntries([...EX_EXTRA.flatMap(([nome, , apelidos]) => EX_PADRAO[nome] ? apelidos.map(x => [normaliza(x), EX_PADRAO[nome]]) : []), ...Object.entries(EX_PADRAO).map(([k, v]) => [normaliza(k), v])]);
-function completarExercicios() { // dá animação e dica aos exercícios que ainda não têm (não mexe no que o usuário mudou)
+const FORMA_MP = 'Mercado Pago (automático)';
+function completarFormas() { if (D.config.formaMp) return; if (!D.config.formas.includes(FORMA_MP)) D.config.formas.push(FORMA_MP); D.config.formaMp = 1; salvar('config'); }
+function completarExercicios() { completarFormas(); // dá animação e dica aos exercícios que ainda não têm (não mexe no que o usuário mudou)
   let mudou = false;
   if (!(D.config.exerciciosVersao >= 2)) { // acrescenta uma vez os exercícios novos que a pessoa ainda não tem (pelo nome ou nome parecido)
     const tem = new Set(D.exercicios.lista.filter(e => !e.apagado).map(e => normaliza(e.nome)));
@@ -656,7 +658,7 @@ function tInicio() {
     ${cartaoHorariosHoje()}
     <div class="card"><h2>Para cobrar</h2>
       ${cobrar.length ? cobrar.map(({ a, x }) => { const w = whats(a.tel, textoCobranca(a, x)); return `<div class="item"><span class="av">${esc(ini(a.nome))}</span>
-        <div class="meio"><b><a href="#" data-ficha="${a.id}" style="color:inherit;text-decoration:none">${esc(a.nome)}</a></b>${etqSit(x)}</div>
+        <div class="meio"><b><a href="#" data-ficha="${a.id}" style="color:inherit;text-decoration:none">${esc(a.nome)}</a></b>${etqSit(x)}${a.mpAuto ? ' <span class="etq e-ok">automático</span>' : ''}</div>
         ${w ? `<a class="bt whats" href="${w}" target="_blank" rel="noopener" style="padding:9px 12px">Cobrar</a>` : ''}<button class="sec" data-renovar="${a.id}" style="padding:9px 12px">Renovar</button></div>`; }).join('')
       : '<div class="vazio">Ninguém vencendo nos próximos 7 dias. Tudo em dia!</div>'}</div>
     ${pend.length ? `<div class="card"><h2>Pagamentos pendentes</h2>${pend.map(p => `<div class="item"><div class="meio"><b>${esc(aluno(p.alunoId)?.nome || 'Aluno')}</b><span class="peq mudo">${esc(p.desc)}</span></div><b class="num">${brl(p.valor)}</b><button class="sec" data-receber="${p.id}" style="padding:9px 12px">Recebi</button></div>`).join('')}</div>` : ''}
@@ -728,6 +730,9 @@ function tFicha() {
       ${x ? `<div class="lin" style="margin-top:6px"><span class="mudo peq">Plano atual</span><span>${esc(x.s.servicoNome)} · ${esc(x.s.planoNome)}</span></div>` : ''}
       ${a.obs ? `<p class="peq" style="margin:10px 0 0"><b>Obs.:</b> ${esc(a.obs)}</p>` : ''}</div>
     ${cartaoMedidas(a.peso, a.altura, 'Medidas')}
+    <div class="card"><div class="lin"><h2 style="margin:0">Débito automático</h2>${a.mpAuto ? '<span class="etq e-ok">Mercado Pago</span>' : ''}</div>
+      <p class="peq mudo" style="margin:6px 0 10px">${a.mpAuto ? 'Este aluno paga no automático pelo Mercado Pago. Quando o dinheiro cair, toque em "Recebi" e escolha "Mercado Pago (automático)".' : 'Se o aluno paga por assinatura criada no app do Mercado Pago, marque aqui para lembrar.'}</p>
+      <button class="sec" id="mpauto" style="width:100%">${a.mpAuto ? 'Tirar a marcação' : 'Marcar: paga no automático (Mercado Pago)'}</button></div>
     ${cartaoAcomp(a)}
     <div class="card"><h2>Treinos</h2>${trs.length ? trs.map(t => `<div class="item" data-vt="${t.id}" style="cursor:pointer"><div class="meio"><b>${esc(t.nome)}</b><span class="peq mudo">${[...new Set(t.itens.map(i => i.div))].join(' ')} · ${t.itens.length} exercício(s)${t.troca ? ` · trocar em ${br(t.troca)}` : ''}</span></div>${treinoValidade(t)}</div>`).join('') : '<div class="vazio">Nenhum treino ainda.</div>'}</div>
     <div class="card"><h2>Vendas e pagamentos</h2><p class="peq mudo" style="margin:-4px 0 4px">Toque numa venda para ver recibo, corrigir ou cancelar.</p>${pags.length ? pags.map(p => `<div class="item" data-pag="${p.id}" style="cursor:pointer;${p.situacao === 'cancelado' ? 'opacity:.6' : ''}"><div class="meio"><b>${esc(p.desc)}</b><span class="peq mudo">${p.situacao === 'pago' ? `${br(p.data)} · ${esc(p.forma)}` : p.situacao === 'cancelado' ? `cancelada em ${br(p.canceladoEm)}${p.motivoCancel ? ' · ' + esc(p.motivoCancel) : ''}` : 'pendente'}</span></div>
@@ -743,6 +748,7 @@ ligar.ficha = () => {
   $('#app').querySelectorAll('[data-receber]').forEach(b => b.onclick = e => { e.stopPropagation(); modalReceber(b.dataset.receber); });
   $('#app').querySelectorAll('[data-pag]').forEach(el => el.onclick = () => modalPagamento(el.dataset.pag));
   ligarAcomp(a);
+  $('#mpauto').onclick = () => { const antes = !!a.mpAuto; a.mpAuto = !antes; if (!a.mpAuto) delete a.mpAuto; salvar('alunos'); desenhar(); toast(antes ? 'Marcação tirada.' : 'Marcado: paga no automático.', { rotulo: 'Desfazer', fn: () => { if (antes) a.mpAuto = true; else delete a.mpAuto; salvar('alunos'); desenhar(); } }); };
 };
 
 // ================= Venda =================
@@ -1259,6 +1265,10 @@ const AJUDA = [
     ['Montar a grade', ['Abra Mais → Horários.', 'Marque os dias, escolha o horário e as vagas e toque em "+ Adicionar".']],
     ['Pôr o aluno num horário', ['Na ficha do aluno, em "Horários fixos", toque em "Escolher".', 'Marque os horários dele. Os cheios aparecem apagados.']],
     ['Ver quem vem hoje', ['No Início aparece o cartão "Horários fixos de hoje", com os alunos e as vagas de cada horário.']],
+  ]],
+  ['Débito automático (Mercado Pago)', 'Para lembrar quem paga por assinatura no Mercado Pago.', [
+    ['Marcar o aluno', ['Crie a assinatura do aluno no app ou no site do Mercado Pago e mande o link para ele.', 'Na ficha do aluno, toque em "Marcar: paga no automático (Mercado Pago)".', 'Na lista "Para cobrar" ele aparece com a etiqueta "automático".']],
+    ['Registrar o pagamento', ['Quando o dinheiro cair no Mercado Pago, toque em "Recebi" e escolha a forma "Mercado Pago (automático)".', 'O Mercado Pago cobra a taxa dele em cada mensalidade.']],
   ]],
   ['Pix com código QR', 'Cobrança com QR Code e copia e cola, e PDF do recibo.', [
     ['Cadastrar o Pix', ['Em Mais → Meu negócio, preencha a chave Pix, o nome (como está no banco) e a cidade, e toque em "Salvar".']],
