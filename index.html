@@ -5,7 +5,7 @@
 <script>
 // Atualização sem reinstalar (só no app Android): usa a versão das telas baixada do GitHub, se for mais nova.
 // Proteção: se a versão baixada não terminar de abrir, na próxima vez volta para a que veio instalada.
-window.VERSAO_WEB = '2026.12.15.04';
+window.VERSAO_WEB = '2026.12.28.01';
 window.VERSAO_APK_INSTALADA = window.VERSAO_APK_INSTALADA || '__VERSAO_APP__';
 (function () {
   try {
@@ -96,6 +96,16 @@ label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
 .acoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:16px}
 .toast-bt{background:none;color:var(--bg);text-decoration:underline;min-height:32px;padding:4px 0 4px 14px;font-size:14px}.toast{display:flex;align-items:center;gap:4px;position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:30;max-width:90vw}
 pre.msg{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;font:14px/1.45 Manrope,system-ui,sans-serif;margin:0}
+.aviso-saude{background:var(--perigo-claro,#fdecea);color:var(--perigo)}
+.etq:not([class*=e-]){background:var(--linha);color:var(--ink)}
+.fotos-av{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.foto-av{aspect-ratio:3/4;border:1px dashed var(--linha);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--bg)}.foto-av img{width:100%;height:100%;object-fit:cover}
+.termo-texto{line-height:1.55;font-size:14px;max-height:40vh;overflow:auto;border:1px solid var(--linha);border-radius:12px;padding:12px;background:var(--bg)}
+.quadro-assinatura{width:100%;height:170px;border:2px dashed var(--linha);border-radius:12px;background:#fff;display:block}
+.termo-assinatura{margin-top:22px;text-align:center}.termo-assinatura img{max-height:80px;max-width:260px;display:block;margin:0 auto -4px;background:#fff}.termo-assinatura>div{border-top:1px solid currentColor;display:inline-block;padding:4px 24px 0;min-width:220px}
+.chip-horario{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--linha);border-radius:99px;padding:6px 12px;cursor:pointer;margin:0;font-size:14px}.chip-horario input{width:auto;min-height:0;margin:0}.chip-horario.cheio{opacity:.5}
+.pix-qr{width:220px;height:220px;image-rendering:pixelated;background:#fff;padding:6px;border-radius:10px}
+.pix-codigo{font-family:ui-monospace,monospace;font-size:11.5px;word-break:break-all;background:var(--bg);border-radius:10px;padding:8px 10px}
 .aviso{background:var(--laranja-claro);color:var(--laranja);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;margin-bottom:12px}
 </style>
 <div class="app" id="app">
@@ -110,6 +120,199 @@ pre.msg{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12p
 </div></nav>
 <div id="camada"></div>
 
+<script>
+// gerador de código QR (Kazuhiko Arase, licença MIT)
+var qrcode=(function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h=null,i=[],v={},_=function(a,f){r=n*4+17,t=(function(e){for(var u=new Array(e),o=0;o<e;o+=1){u[o]=new Array(e);for(var d=0;d<e;d+=1)u[o][d]=null}return u})(r),B(0,0),B(r-7,0),B(0,r-7),E(),T(),m(a,f),n>=7&&N(a),h==null&&(h=nr(n,s,i)),U(h,f)},B=function(a,f){for(var e=-1;e<=7;e+=1)if(!(a+e<=-1||r<=a+e))for(var u=-1;u<=7;u+=1)f+u<=-1||r<=f+u||(0<=e&&e<=6&&(u==0||u==6)||0<=u&&u<=6&&(e==0||e==6)||2<=e&&e<=4&&2<=u&&u<=4?t[a+e][f+u]=!0:t[a+e][f+u]=!1)},y=function(){for(var a=0,f=0,e=0;e<8;e+=1){_(!0,e);var u=k.getLostPoint(v);(e==0||a>u)&&(a=u,f=e)}return f},T=function(){for(var a=8;a<r-8;a+=1)t[a][6]==null&&(t[a][6]=a%2==0);for(var f=8;f<r-8;f+=1)t[6][f]==null&&(t[6][f]=f%2==0)},E=function(){for(var a=k.getPatternPosition(n),f=0;f<a.length;f+=1)for(var e=0;e<a.length;e+=1){var u=a[f],o=a[e];if(t[u][o]==null)for(var d=-2;d<=2;d+=1)for(var c=-2;c<=2;c+=1)d==-2||d==2||c==-2||c==2||d==0&&c==0?t[u+d][o+c]=!0:t[u+d][o+c]=!1}},N=function(a){for(var f=k.getBCHTypeNumber(n),e=0;e<18;e+=1){var u=!a&&(f>>e&1)==1;t[Math.floor(e/3)][e%3+r-8-3]=u}for(var e=0;e<18;e+=1){var u=!a&&(f>>e&1)==1;t[e%3+r-8-3][Math.floor(e/3)]=u}},m=function(a,f){for(var e=s<<3|f,u=k.getBCHTypeInfo(e),o=0;o<15;o+=1){var d=!a&&(u>>o&1)==1;o<6?t[o][8]=d:o<8?t[o+1][8]=d:t[r-15+o][8]=d}for(var o=0;o<15;o+=1){var d=!a&&(u>>o&1)==1;o<8?t[8][r-o-1]=d:o<9?t[8][15-o-1+1]=d:t[8][15-o-1]=d}t[r-8][8]=!a},U=function(a,f){for(var e=-1,u=r-1,o=7,d=0,c=k.getMaskFunction(f),p=r-1;p>0;p-=2)for(p==6&&(p-=1);;){for(var b=0;b<2;b+=1)if(t[u][p-b]==null){var C=!1;d<a.length&&(C=(a[d]>>>o&1)==1);var A=c(u,p-b);A&&(C=!C),t[u][p-b]=C,o-=1,o==-1&&(d+=1,o=7)}if(u+=e,u<0||r<=u){u-=e,e=-e;break}}},H=function(a,f){for(var e=0,u=0,o=0,d=new Array(f.length),c=new Array(f.length),p=0;p<f.length;p+=1){var b=f[p].dataCount,C=f[p].totalCount-b;u=Math.max(u,b),o=Math.max(o,C),d[p]=new Array(b);for(var A=0;A<d[p].length;A+=1)d[p][A]=255&a.getBuffer()[A+e];e+=b;var R=k.getErrorCorrectPolynomial(C),I=K(d[p],R.getLength()-1),S=I.mod(R);c[p]=new Array(R.getLength()-1);for(var A=0;A<c[p].length;A+=1){var X=A+S.getLength()-c[p].length;c[p][A]=X>=0?S.getAt(X):0}}for(var Z=0,A=0;A<f.length;A+=1)Z+=f[A].totalCount;for(var J=new Array(Z),Q=0,A=0;A<u;A+=1)for(var p=0;p<f.length;p+=1)A<d[p].length&&(J[Q]=d[p][A],Q+=1);for(var A=0;A<o;A+=1)for(var p=0;p<f.length;p+=1)A<c[p].length&&(J[Q]=c[p][A],Q+=1);return J},nr=function(a,f,e){for(var u=Y.getRSBlocks(a,f),o=G(),d=0;d<e.length;d+=1){var c=e[d];o.put(c.getMode(),4),o.put(c.getLength(),k.getLengthInBits(c.getMode(),a)),c.write(o)}for(var p=0,d=0;d<u.length;d+=1)p+=u[d].dataCount;if(o.getLengthInBits()>p*8)throw"code length overflow. ("+o.getLengthInBits()+">"+p*8+")";for(o.getLengthInBits()+4<=p*8&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=p*8||(o.put(g,8),o.getLengthInBits()>=p*8));)o.put(l,8);return H(o,u)};v.addData=function(a,f){f=f||"Byte";var e=null;switch(f){case"Numeric":e=$(a);break;case"Alphanumeric":e=W(a);break;case"Byte":e=V(a);break;case"Kanji":e=q(a);break;default:throw"mode:"+f}i.push(e),h=null},v.isDark=function(a,f){if(a<0||r<=a||f<0||r<=f)throw a+","+f;return t[a][f]},v.getModuleCount=function(){return r},v.make=function(){if(n<1){for(var a=1;a<40;a++){for(var f=Y.getRSBlocks(a,s),e=G(),u=0;u<i.length;u++){var o=i[u];e.put(o.getMode(),4),e.put(o.getLength(),k.getLengthInBits(o.getMode(),a)),o.write(e)}for(var d=0,u=0;u<f.length;u++)d+=f[u].dataCount;if(e.getLengthInBits()<=d*8)break}n=a}_(!1,y())},v.createTableTag=function(a,f){a=a||2,f=typeof f>"u"?a*4:f;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+f+"px;",e+='">',e+="<tbody>";for(var u=0;u<v.getModuleCount();u+=1){e+="<tr>";for(var o=0;o<v.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+a+"px;",e+=" height: "+a+"px;",e+=" background-color: ",e+=v.isDark(u,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>",e},v.createSvgTag=function(a,f,e,u){var o={};typeof arguments[0]=="object"&&(o=arguments[0],a=o.cellSize,f=o.margin,e=o.alt,u=o.title),a=a||2,f=typeof f>"u"?a*4:f,e=typeof e=="string"?{text:e}:e||{},e.text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,u=typeof u=="string"?{text:u}:u||{},u.text=u.text||null,u.id=u.text?u.id||"qrcode-title":null;var d=v.getModuleCount()*a+f*2,c,p,b,C,A="",R;for(R="l"+a+",0 0,"+a+" -"+a+",0 0,-"+a+"z ",A+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',A+=o.scalable?"":' width="'+d+'px" height="'+d+'px"',A+=' viewBox="0 0 '+d+" "+d+'" ',A+=' preserveAspectRatio="xMinYMin meet"',A+=u.text||e.text?' role="img" aria-labelledby="'+F([u.id,e.id].join(" ").trim())+'"':"",A+=">",A+=u.text?'<title id="'+F(u.id)+'">'+F(u.text)+"</title>":"",A+=e.text?'<description id="'+F(e.id)+'">'+F(e.text)+"</description>":"",A+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',A+='<path d="',b=0;b<v.getModuleCount();b+=1)for(C=b*a+f,c=0;c<v.getModuleCount();c+=1)v.isDark(b,c)&&(p=c*a+f,A+="M"+p+","+C+R);return A+='" stroke="transparent" fill="black"/>',A+="</svg>",A},v.createDataURL=function(a,f){a=a||2,f=typeof f>"u"?a*4:f;var e=v.getModuleCount()*a+f*2,u=f,o=e-f;return er(e,e,function(d,c){if(u<=d&&d<o&&u<=c&&c<o){var p=Math.floor((d-u)/a),b=Math.floor((c-u)/a);return v.isDark(b,p)?0:1}else return 1})},v.createImgTag=function(a,f,e){a=a||2,f=typeof f>"u"?a*4:f;var u=v.getModuleCount()*a+f*2,o="";return o+="<img",o+=' src="',o+=v.createDataURL(a,f),o+='"',o+=' width="',o+=u,o+='"',o+=' height="',o+=u,o+='"',e&&(o+=' alt="',o+=F(e),o+='"'),o+="/>",o};var F=function(a){for(var f="",e=0;e<a.length;e+=1){var u=a.charAt(e);switch(u){case"<":f+="&lt;";break;case">":f+="&gt;";break;case"&":f+="&amp;";break;case'"':f+="&quot;";break;default:f+=u;break}}return f},ar=function(a){var f=1;a=typeof a>"u"?f*2:a;var e=v.getModuleCount()*f+a*2,u=a,o=e-a,d,c,p,b,C,A={"\u2588\u2588":"\u2588","\u2588 ":"\u2580"," \u2588":"\u2584","  ":" "},R={"\u2588\u2588":"\u2580","\u2588 ":"\u2580"," \u2588":" ","  ":" "},I="";for(d=0;d<e;d+=2){for(p=Math.floor((d-u)/f),b=Math.floor((d+1-u)/f),c=0;c<e;c+=1)C="\u2588",u<=c&&c<o&&u<=d&&d<o&&v.isDark(p,Math.floor((c-u)/f))&&(C=" "),u<=c&&c<o&&u<=d+1&&d+1<o&&v.isDark(b,Math.floor((c-u)/f))?C+=" ":C+="\u2588",I+=a<1&&d+1>=o?R[C]:A[C];I+=`
+`}return e%2&&a>0?I.substring(0,I.length-e-1)+Array(e+1).join("\u2580"):I.substring(0,I.length-1)};return v.createASCII=function(a,f){if(a=a||1,a<2)return ar(f);a-=1,f=typeof f>"u"?a*2:f;var e=v.getModuleCount()*a+f*2,u=f,o=e-f,d,c,p,b,C=Array(a+1).join("\u2588\u2588"),A=Array(a+1).join("  "),R="",I="";for(d=0;d<e;d+=1){for(p=Math.floor((d-u)/a),I="",c=0;c<e;c+=1)b=1,u<=c&&c<o&&u<=d&&d<o&&v.isDark(p,Math.floor((c-u)/a))&&(b=0),I+=b?C:A;for(p=0;p<a;p+=1)R+=I+`
+`}return R.substring(0,R.length-1)},v.renderTo2dContext=function(a,f){f=f||2;for(var e=v.getModuleCount(),u=0;u<e;u++)for(var o=0;o<e;o++)a.fillStyle=v.isDark(u,o)?"black":"white",a.fillRect(u*f,o*f,f,f)},v};P.stringToBytesFuncs={default:function(x){for(var w=[],g=0;g<x.length;g+=1){var l=x.charCodeAt(g);w.push(l&255)}return w}},P.stringToBytes=P.stringToBytesFuncs.default,P.createStringToBytes=function(x,w){var g=(function(){for(var n=rr(x),s=function(){var T=n.read();if(T==-1)throw"eof";return T},t=0,r={};;){var h=n.read();if(h==-1)break;var i=s(),v=s(),_=s(),B=String.fromCharCode(h<<8|i),y=v<<8|_;r[B]=y,t+=1}if(t!=w)throw t+" != "+w;return r})(),l=63;return function(n){for(var s=[],t=0;t<n.length;t+=1){var r=n.charCodeAt(t);if(r<128)s.push(r);else{var h=g[n.charAt(t)];typeof h=="number"?(h&255)==h?s.push(h):(s.push(h>>>8),s.push(h&255)):s.push(l)}}return s}};var D={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8},O={L:1,M:0,Q:3,H:2},L={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7},k=(function(){var x=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],w=1335,g=7973,l=21522,n={},s=function(t){for(var r=0;t!=0;)r+=1,t>>>=1;return r};return n.getBCHTypeInfo=function(t){for(var r=t<<10;s(r)-s(w)>=0;)r^=w<<s(r)-s(w);return(t<<10|r)^l},n.getBCHTypeNumber=function(t){for(var r=t<<12;s(r)-s(g)>=0;)r^=g<<s(r)-s(g);return t<<12|r},n.getPatternPosition=function(t){return x[t-1]},n.getMaskFunction=function(t){switch(t){case L.PATTERN000:return function(r,h){return(r+h)%2==0};case L.PATTERN001:return function(r,h){return r%2==0};case L.PATTERN010:return function(r,h){return h%3==0};case L.PATTERN011:return function(r,h){return(r+h)%3==0};case L.PATTERN100:return function(r,h){return(Math.floor(r/2)+Math.floor(h/3))%2==0};case L.PATTERN101:return function(r,h){return r*h%2+r*h%3==0};case L.PATTERN110:return function(r,h){return(r*h%2+r*h%3)%2==0};case L.PATTERN111:return function(r,h){return(r*h%3+(r+h)%2)%2==0};default:throw"bad maskPattern:"+t}},n.getErrorCorrectPolynomial=function(t){for(var r=K([1],0),h=0;h<t;h+=1)r=r.multiply(K([1,M.gexp(h)],0));return r},n.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case D.MODE_NUMBER:return 10;case D.MODE_ALPHA_NUM:return 9;case D.MODE_8BIT_BYTE:return 8;case D.MODE_KANJI:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case D.MODE_NUMBER:return 12;case D.MODE_ALPHA_NUM:return 11;case D.MODE_8BIT_BYTE:return 16;case D.MODE_KANJI:return 10;default:throw"mode:"+t}else if(r<41)switch(t){case D.MODE_NUMBER:return 14;case D.MODE_ALPHA_NUM:return 13;case D.MODE_8BIT_BYTE:return 16;case D.MODE_KANJI:return 12;default:throw"mode:"+t}else throw"type:"+r},n.getLostPoint=function(t){for(var r=t.getModuleCount(),h=0,i=0;i<r;i+=1)for(var v=0;v<r;v+=1){for(var _=0,B=t.isDark(i,v),y=-1;y<=1;y+=1)if(!(i+y<0||r<=i+y))for(var T=-1;T<=1;T+=1)v+T<0||r<=v+T||y==0&&T==0||B==t.isDark(i+y,v+T)&&(_+=1);_>5&&(h+=3+_-5)}for(var i=0;i<r-1;i+=1)for(var v=0;v<r-1;v+=1){var E=0;t.isDark(i,v)&&(E+=1),t.isDark(i+1,v)&&(E+=1),t.isDark(i,v+1)&&(E+=1),t.isDark(i+1,v+1)&&(E+=1),(E==0||E==4)&&(h+=3)}for(var i=0;i<r;i+=1)for(var v=0;v<r-6;v+=1)t.isDark(i,v)&&!t.isDark(i,v+1)&&t.isDark(i,v+2)&&t.isDark(i,v+3)&&t.isDark(i,v+4)&&!t.isDark(i,v+5)&&t.isDark(i,v+6)&&(h+=40);for(var v=0;v<r;v+=1)for(var i=0;i<r-6;i+=1)t.isDark(i,v)&&!t.isDark(i+1,v)&&t.isDark(i+2,v)&&t.isDark(i+3,v)&&t.isDark(i+4,v)&&!t.isDark(i+5,v)&&t.isDark(i+6,v)&&(h+=40);for(var N=0,v=0;v<r;v+=1)for(var i=0;i<r;i+=1)t.isDark(i,v)&&(N+=1);var m=Math.abs(100*N/r/r-50)/5;return h+=m*10,h},n})(),M=(function(){for(var x=new Array(256),w=new Array(256),g=0;g<8;g+=1)x[g]=1<<g;for(var g=8;g<256;g+=1)x[g]=x[g-4]^x[g-5]^x[g-6]^x[g-8];for(var g=0;g<255;g+=1)w[x[g]]=g;var l={};return l.glog=function(n){if(n<1)throw"glog("+n+")";return w[n]},l.gexp=function(n){for(;n<0;)n+=255;for(;n>=256;)n-=255;return x[n]},l})();function K(x,w){if(typeof x.length>"u")throw x.length+"/"+w;var g=(function(){for(var n=0;n<x.length&&x[n]==0;)n+=1;for(var s=new Array(x.length-n+w),t=0;t<x.length-n;t+=1)s[t]=x[t+n];return s})(),l={};return l.getAt=function(n){return g[n]},l.getLength=function(){return g.length},l.multiply=function(n){for(var s=new Array(l.getLength()+n.getLength()-1),t=0;t<l.getLength();t+=1)for(var r=0;r<n.getLength();r+=1)s[t+r]^=M.gexp(M.glog(l.getAt(t))+M.glog(n.getAt(r)));return K(s,0)},l.mod=function(n){if(l.getLength()-n.getLength()<0)return l;for(var s=M.glog(l.getAt(0))-M.glog(n.getAt(0)),t=new Array(l.getLength()),r=0;r<l.getLength();r+=1)t[r]=l.getAt(r);for(var r=0;r<n.getLength();r+=1)t[r]^=M.gexp(M.glog(n.getAt(r))+s);return K(t,0).mod(n)},l}var Y=(function(){var x=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],w=function(n,s){var t={};return t.totalCount=n,t.dataCount=s,t},g={},l=function(n,s){switch(s){case O.L:return x[(n-1)*4+0];case O.M:return x[(n-1)*4+1];case O.Q:return x[(n-1)*4+2];case O.H:return x[(n-1)*4+3];default:return}};return g.getRSBlocks=function(n,s){var t=l(n,s);if(typeof t>"u")throw"bad rs block @ typeNumber:"+n+"/errorCorrectionLevel:"+s;for(var r=t.length/3,h=[],i=0;i<r;i+=1)for(var v=t[i*3+0],_=t[i*3+1],B=t[i*3+2],y=0;y<v;y+=1)h.push(w(_,B));return h},g})(),G=function(){var x=[],w=0,g={};return g.getBuffer=function(){return x},g.getAt=function(l){var n=Math.floor(l/8);return(x[n]>>>7-l%8&1)==1},g.put=function(l,n){for(var s=0;s<n;s+=1)g.putBit((l>>>n-s-1&1)==1)},g.getLengthInBits=function(){return w},g.putBit=function(l){var n=Math.floor(w/8);x.length<=n&&x.push(0),l&&(x[n]|=128>>>w%8),w+=1},g},$=function(x){var w=D.MODE_NUMBER,g=x,l={};l.getMode=function(){return w},l.getLength=function(t){return g.length},l.write=function(t){for(var r=g,h=0;h+2<r.length;)t.put(n(r.substring(h,h+3)),10),h+=3;h<r.length&&(r.length-h==1?t.put(n(r.substring(h,h+1)),4):r.length-h==2&&t.put(n(r.substring(h,h+2)),7))};var n=function(t){for(var r=0,h=0;h<t.length;h+=1)r=r*10+s(t.charAt(h));return r},s=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-48;throw"illegal char :"+t};return l},W=function(x){var w=D.MODE_ALPHA_NUM,g=x,l={};l.getMode=function(){return w},l.getLength=function(s){return g.length},l.write=function(s){for(var t=g,r=0;r+1<t.length;)s.put(n(t.charAt(r))*45+n(t.charAt(r+1)),11),r+=2;r<t.length&&s.put(n(t.charAt(r)),6)};var n=function(s){if("0"<=s&&s<="9")return s.charCodeAt(0)-48;if("A"<=s&&s<="Z")return s.charCodeAt(0)-65+10;switch(s){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+s}};return l},V=function(x){var w=D.MODE_8BIT_BYTE,g=x,l=P.stringToBytes(x),n={};return n.getMode=function(){return w},n.getLength=function(s){return l.length},n.write=function(s){for(var t=0;t<l.length;t+=1)s.put(l[t],8)},n},q=function(x){var w=D.MODE_KANJI,g=x,l=P.stringToBytesFuncs.SJIS;if(!l)throw"sjis not supported.";(function(t,r){var h=l(t);if(h.length!=2||(h[0]<<8|h[1])!=r)throw"sjis not supported."})("\u53CB",38726);var n=l(x),s={};return s.getMode=function(){return w},s.getLength=function(t){return~~(n.length/2)},s.write=function(t){for(var r=n,h=0;h+1<r.length;){var i=(255&r[h])<<8|255&r[h+1];if(33088<=i&&i<=40956)i-=33088;else if(57408<=i&&i<=60351)i-=49472;else throw"illegal char at "+(h+1)+"/"+i;i=(i>>>8&255)*192+(i&255),t.put(i,13),h+=2}if(h<r.length)throw"illegal char at "+(h+1)},s},j=function(){var x=[],w={};return w.writeByte=function(g){x.push(g&255)},w.writeShort=function(g){w.writeByte(g),w.writeByte(g>>>8)},w.writeBytes=function(g,l,n){l=l||0,n=n||g.length;for(var s=0;s<n;s+=1)w.writeByte(g[s+l])},w.writeString=function(g){for(var l=0;l<g.length;l+=1)w.writeByte(g.charCodeAt(l))},w.toByteArray=function(){return x},w.toString=function(){var g="";g+="[";for(var l=0;l<x.length;l+=1)l>0&&(g+=","),g+=x[l];return g+="]",g},w},z=function(){var x=0,w=0,g=0,l="",n={},s=function(r){l+=String.fromCharCode(t(r&63))},t=function(r){if(!(r<0)){if(r<26)return 65+r;if(r<52)return 97+(r-26);if(r<62)return 48+(r-52);if(r==62)return 43;if(r==63)return 47}throw"n:"+r};return n.writeByte=function(r){for(x=x<<8|r&255,w+=8,g+=1;w>=6;)s(x>>>w-6),w-=6},n.flush=function(){if(w>0&&(s(x<<6-w),x=0,w=0),g%3!=0)for(var r=3-g%3,h=0;h<r;h+=1)l+="="},n.toString=function(){return l},n},rr=function(x){var w=x,g=0,l=0,n=0,s={};s.read=function(){for(;n<8;){if(g>=w.length){if(n==0)return-1;throw"unexpected end of file./"+n}var r=w.charAt(g);if(g+=1,r=="=")return n=0,-1;if(r.match(/^\s$/))continue;l=l<<6|t(r.charCodeAt(0)),n+=6}var h=l>>>n-8&255;return n-=8,h};var t=function(r){if(65<=r&&r<=90)return r-65;if(97<=r&&r<=122)return r-97+26;if(48<=r&&r<=57)return r-48+52;if(r==43)return 62;if(r==47)return 63;throw"c:"+r};return s},tr=function(x,w){var g=x,l=w,n=new Array(x*w),s={};s.setPixel=function(i,v,_){n[v*g+i]=_},s.write=function(i){i.writeString("GIF87a"),i.writeShort(g),i.writeShort(l),i.writeByte(128),i.writeByte(0),i.writeByte(0),i.writeByte(0),i.writeByte(0),i.writeByte(0),i.writeByte(255),i.writeByte(255),i.writeByte(255),i.writeString(","),i.writeShort(0),i.writeShort(0),i.writeShort(g),i.writeShort(l),i.writeByte(0);var v=2,_=r(v);i.writeByte(v);for(var B=0;_.length-B>255;)i.writeByte(255),i.writeBytes(_,B,255),B+=255;i.writeByte(_.length-B),i.writeBytes(_,B,_.length-B),i.writeByte(0),i.writeString(";")};var t=function(i){var v=i,_=0,B=0,y={};return y.write=function(T,E){if(T>>>E)throw"length over";for(;_+E>=8;)v.writeByte(255&(T<<_|B)),E-=8-_,T>>>=8-_,B=0,_=0;B=T<<_|B,_=_+E},y.flush=function(){_>0&&v.writeByte(B)},y},r=function(i){for(var v=1<<i,_=(1<<i)+1,B=i+1,y=h(),T=0;T<v;T+=1)y.add(String.fromCharCode(T));y.add(String.fromCharCode(v)),y.add(String.fromCharCode(_));var E=j(),N=t(E);N.write(v,B);var m=0,U=String.fromCharCode(n[m]);for(m+=1;m<n.length;){var H=String.fromCharCode(n[m]);m+=1,y.contains(U+H)?U=U+H:(N.write(y.indexOf(U),B),y.size()<4095&&(y.size()==1<<B&&(B+=1),y.add(U+H)),U=H)}return N.write(y.indexOf(U),B),N.write(_,B),N.flush(),E.toByteArray()},h=function(){var i={},v=0,_={};return _.add=function(B){if(_.contains(B))throw"dup key:"+B;i[B]=v,v+=1},_.size=function(){return v},_.indexOf=function(B){return i[B]},_.contains=function(B){return typeof i[B]<"u"},_};return s},er=function(x,w,g){for(var l=tr(x,w),n=0;n<w;n+=1)for(var s=0;s<x;s+=1)l.setPixel(s,n,g(s,n));var t=j();l.write(t);for(var r=z(),h=t.toByteArray(),i=0;i<h.length;i+=1)r.writeByte(h[i]);return r.flush(),"data:image/gif;base64,"+r};return P})();(function(){qrcode.stringToBytesFuncs["UTF-8"]=function(P){function D(O){for(var L=[],k=0;k<O.length;k++){var M=O.charCodeAt(k);M<128?L.push(M):M<2048?L.push(192|M>>6,128|M&63):M<55296||M>=57344?L.push(224|M>>12,128|M>>6&63,128|M&63):(k++,M=65536+((M&1023)<<10|O.charCodeAt(k)&1023),L.push(240|M>>18,128|M>>12&63,128|M>>6&63,128|M&63))}return L}return D(P)}})(),(function(P){typeof define=="function"&&define.amd?define([],P):typeof exports=="object"&&(module.exports=P())})(function(){return qrcode});
+
+</script>
+<script>
+// parte comum com o sistema do computador: avaliação física, PAR-Q, termo, Pix e PDFs
+'use strict';
+// ======================= parte comum (a mesma do app Personal) =======================
+const PARQ = [
+  'Algum médico já disse que você tem algum problema de coração e que só deveria fazer atividade física com supervisão de profissionais de saúde?',
+  'Você sente dor no peito quando pratica atividade física?',
+  'No último mês, você sentiu dor no peito quando praticava atividade física?',
+  'Você perde o equilíbrio por causa de tontura ou já perdeu a consciência?',
+  'Você tem algum problema nos ossos ou nas articulações que poderia piorar com a atividade física?',
+  'Você toma atualmente algum remédio para pressão arterial ou para o coração?',
+  'Sabe de alguma outra razão pela qual você não deveria praticar atividade física?',
+];
+const ANAMNESE_EXTRAS_PADRAO = [
+  'Tem alguma lesão ou dor hoje? Onde?',
+  'Já fez alguma cirurgia? Qual e quando?',
+  'Toma algum remédio de uso contínuo? Qual?',
+  'Tem alguma doença (diabetes, hipertensão, asma, outra)?',
+  'Pratica atividade física hoje? Qual e quantas vezes por semana?',
+  'Qual o seu objetivo com o treino?',
+  'Observações',
+];
+const TERMO_PADRAO = `TERMO DE RESPONSABILIDADE PARA PRÁTICA DE ATIVIDADE FÍSICA
+
+Eu, {nome}{cpf}, declaro que estou em boas condições de saúde e apto(a) a praticar atividade física, e que informei com sinceridade, no questionário de saúde (PAR-Q e anamnese), qualquer problema de saúde, lesão, cirurgia ou uso de remédio.
+
+Comprometo-me a comunicar ao(à) profissional responsável qualquer alteração no meu estado de saúde, a seguir as orientações recebidas e a interromper o exercício e avisar caso sinta dor, tontura, falta de ar ou qualquer mal-estar.
+
+Estou ciente de que, se alguma resposta do PAR-Q foi "sim", devo apresentar liberação médica antes de iniciar ou continuar os treinos.
+
+Declaro ter lido e entendido este termo e assumo a responsabilidade pelas informações prestadas.
+
+{negocio}, {data}.`;
+const CIRCUNFERENCIAS = [['pescoco', 'Pescoço'], ['ombro', 'Ombro'], ['torax', 'Tórax'], ['cintura', 'Cintura'], ['abdomen', 'Abdômen'], ['quadril', 'Quadril'], ['braco', 'Braço'], ['antebraco', 'Antebraço'], ['coxa', 'Coxa'], ['panturrilha', 'Panturrilha']];
+const POSICOES_FOTO = [['frente', 'Frente'], ['lado', 'Lado'], ['costas', 'Costas']];
+const nBr = (n, c = 1) => n === null || n === undefined || n === '' || !Number.isFinite(Number(n)) ? '—' : Number(n).toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
+function composicao(a) {   // IMC, massa gorda e massa magra a partir de peso, altura e % de gordura
+  const p = Number(a.peso) || null; let h = Number(a.altura) || null; if (h && h > 3) h /= 100;
+  const g = a.gordura === null || a.gordura === undefined || a.gordura === '' ? null : Number(a.gordura);
+  const imc = p && h ? p / (h * h) : null;
+  const mg = p && g !== null ? p * g / 100 : null;
+  return { imc, massaGorda: mg, massaMagra: mg !== null ? p - mg : null };
+}
+function preencherTermo(texto, { nome, cpf, negocio, dataTxt }) {
+  return String(texto || TERMO_PADRAO).replaceAll('{nome}', nome || '__________________').replaceAll('{cpf}', cpf ? `, CPF ${cpf}` : '')
+    .replaceAll('{negocio}', negocio || '').replaceAll('{data}', dataTxt || new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }));
+}
+// ---------- Pix fixo (padrão BR Code do Banco Central) ----------
+function crc16Pix(s) {
+  let crc = 0xFFFF;
+  for (let i = 0; i < s.length; i++) { crc ^= s.charCodeAt(i) << 8; for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF; }
+  return crc.toString(16).toUpperCase().padStart(4, '0');
+}
+const semAcentoPix = (t, max) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 .\-]/g, '').trim().toUpperCase().slice(0, max);
+function pixCopiaECola({ chave, nome, cidade, valor, txid }) {
+  const campo = (id, v) => id + String(v.length).padStart(2, '0') + v;
+  const conta = campo('00', 'br.gov.bcb.pix') + campo('01', String(chave).trim());
+  let s = campo('00', '01') + campo('26', conta) + campo('52', '0000') + campo('53', '986');
+  if (valor && Number(valor) > 0) s += campo('54', Number(valor).toFixed(2));
+  s += campo('58', 'BR') + campo('59', semAcentoPix(nome, 25) || 'RECEBEDOR') + campo('60', semAcentoPix(cidade, 15) || 'BRASIL');
+  s += campo('62', campo('05', (String(txid || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 25)) || '***'));
+  s += '6304';
+  return s + crc16Pix(s);
+}
+function qrDataURL(texto, tamanhoCelula = 5) { const qr = qrcode(0, 'M'); qr.addData(texto); qr.make(); return qr.createDataURL(tamanhoCelula, 2); }
+// ---------- assinatura com o dedo ----------
+function quadroAssinatura(canvas) {
+  const ctx = canvas.getContext('2d'); let desenhando = false, vazio = true, ult = null;
+  const ajustar = () => { const r = canvas.getBoundingClientRect(), k = window.devicePixelRatio || 1; canvas.width = r.width * k; canvas.height = r.height * k; ctx.setTransform(k, 0, 0, k, 0, 0); ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111'; vazio = true; };
+  const ponto = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  canvas.style.touchAction = 'none';
+  canvas.addEventListener('pointerdown', e => { desenhando = true; ult = ponto(e); canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', e => { if (!desenhando) return; const p = ponto(e); ctx.beginPath(); ctx.moveTo(...ult); ctx.lineTo(...p); ctx.stroke(); ult = p; vazio = false; });
+  const parar = () => { desenhando = false; }; canvas.addEventListener('pointerup', parar); canvas.addEventListener('pointercancel', parar);
+  setTimeout(ajustar, 30);
+  return { limpar: ajustar, vazio: () => vazio, png: () => { // fundo branco para imprimir bem
+    const c2 = document.createElement('canvas'); c2.width = canvas.width; c2.height = canvas.height; const x = c2.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c2.width, c2.height); x.drawImage(canvas, 0, 0); return c2.toDataURL('image/png'); } };
+}
+// ---------- foto reduzida (para não pesar no banco/backup) ----------
+function reduzirFoto(arquivo, max = 1000) {
+  return new Promise((ok, falha) => {
+    const u = URL.createObjectURL(arquivo), img = new Image();
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.82)); };
+    img.onerror = () => { URL.revokeObjectURL(u); falha(new Error('Não consegui abrir essa foto.')); };
+    img.src = u;
+  });
+}
+const tamanhoImagem = url => new Promise(ok => { const i = new Image(); i.onload = () => ok({ w: i.naturalWidth, h: i.naturalHeight }); i.onerror = () => ok(null); i.src = url; });
+// ---------- gráfico de linha simples (SVG) ----------
+function graficoSvg(pontos, { unidade = '', cor = 'var(--primaria)', altura = 120 } = {}) {
+  const p = pontos.filter(x => x.v !== null && x.v !== undefined && Number.isFinite(Number(x.v)));
+  if (p.length < 2) return '<div class="pequeno mudo" style="padding:18px 0">Precisa de pelo menos 2 avaliações com esta medida para mostrar o gráfico.</div>';
+  const W = 320, H = altura, m = 26, vs = p.map(x => Number(x.v)), min = Math.min(...vs), max = Math.max(...vs), faixa = max - min || 1;
+  const X = i => m + i * (W - 2 * m) / (p.length - 1), Y = v => H - 22 - (v - min) * (H - 44) / faixa;
+  const linha = p.map((x, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(Number(x.v)).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;max-height:${altura + 40}px" role="img">
+    <path d="${linha}" fill="none" stroke="${cor}" stroke-width="2.5"/>
+    ${p.map((x, i) => `<circle cx="${X(i)}" cy="${Y(Number(x.v))}" r="3.5" fill="${cor}"/><text x="${X(i)}" y="${Y(Number(x.v)) - 7}" font-size="10" text-anchor="middle" fill="currentColor">${nBr(x.v)}</text>
+      <text x="${X(i)}" y="${H - 6}" font-size="9" text-anchor="middle" fill="currentColor" opacity=".6">${x.r}</text>`).join('')}
+    <text x="${W - 2}" y="12" font-size="10" text-anchor="end" fill="currentColor" opacity=".6">${unidade}</text></svg>`;
+}
+// ---------- PDF de evolução (jsPDF) ----------
+async function pdfEvolucao({ jsPDF, negocio, logo, aluno, avaliacoes, fotos, cor = [31, 111, 92] }) {
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' }), W = 210, M = 14; let y = 0;
+  const latin = t => String(t ?? '').normalize('NFC');
+  doc.setFillColor(...cor); doc.rect(0, 0, W, 24, 'F'); doc.setTextColor(255);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.text(latin(negocio || 'Avaliação física'), M, 11);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text('Evolução da avaliação física', M, 18);
+  if (logo) { const tm = await tamanhoImagem(logo); if (tm) { const hh = 18, ww = Math.min(46, hh * tm.w / tm.h), hr = ww * tm.h / tm.w; doc.setFillColor(255); doc.roundedRect(W - M - ww - 3, 2, ww + 3, 20, 2, 2, 'F'); try { doc.addImage(logo, logo.startsWith('data:image/png') ? 'PNG' : 'JPEG', W - M - ww - 1.5, 3 + (hh - hr) / 2, ww, hr); } catch {} } }
+  doc.setTextColor(20); y = 33;
+  const av = [...avaliacoes].sort((a, b) => a.data.localeCompare(b.data)), pri = av[0], ult = av[av.length - 1];
+  const dt = d => d.split('-').reverse().join('/');
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text(latin(aluno), M, y);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(av.length > 1 ? `Primeira avaliação: ${dt(pri.data)}  ·  Última: ${dt(ult.data)}  ·  ${av.length} avaliações` : `Avaliação de ${dt(ult.data)}`, M, y + 6); y += 12;
+  // tabela antes × agora
+  const cp = composicao(pri), cu = composicao(ult);
+  const linhas = [['Peso (kg)', pri.peso, ult.peso, 1], ['% de gordura', pri.gordura, ult.gordura, 1], ['Massa gorda (kg)', cp.massaGorda, cu.massaGorda, 1], ['Massa magra (kg)', cp.massaMagra, cu.massaMagra, 1], ['IMC', cp.imc, cu.imc, 1],
+    ...CIRCUNFERENCIAS.map(([k, n]) => [`${n} (cm)`, pri.circ?.[k], ult.circ?.[k], 1])].filter(l => l[1] != null || l[2] != null);
+  const dif = (a, b, c) => a == null || b == null ? '—' : `${b - a > 0 ? '+' : ''}${nBr(b - a, c)}`;
+  doc.autoTable({ startY: y, margin: { left: M, right: M }, head: [av.length > 1 ? ['Medida', dt(pri.data), dt(ult.data), 'Diferença'] : ['Medida', dt(ult.data)]],
+    body: linhas.map(([n, a, b, c]) => av.length > 1 ? [n, nBr(a, c), nBr(b, c), dif(a == null ? null : Number(a), b == null ? null : Number(b), c)] : [n, nBr(b, c)]),
+    styles: { fontSize: 9.5, cellPadding: 1.8 }, headStyles: { fillColor: cor }, columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' } } });
+  y = doc.lastAutoTable.finalY + 8;
+  // gráficos
+  const graf = (titulo, pontos, x0, y0, w, h) => {
+    const p = pontos.filter(q => q.v != null && Number.isFinite(Number(q.v))); doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text(titulo, x0, y0);
+    doc.setDrawColor(220); doc.rect(x0, y0 + 2, w, h);
+    if (p.length < 2) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(120); doc.text('Precisa de 2 avaliações ou mais', x0 + 3, y0 + 10); doc.setTextColor(20); return; }
+    const vs = p.map(q => Number(q.v)), mn = Math.min(...vs), mx = Math.max(...vs), fx = mx - mn || 1;
+    const X = i => x0 + 6 + i * (w - 12) / (p.length - 1), Y = v => y0 + 2 + h - 8 - (v - mn) * (h - 16) / fx;
+    doc.setDrawColor(...cor); doc.setLineWidth(0.7);
+    for (let i = 1; i < p.length; i++) doc.line(X(i - 1), Y(vs[i - 1]), X(i), Y(vs[i]));
+    doc.setFillColor(...cor); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5);
+    p.forEach((q, i) => { doc.circle(X(i), Y(vs[i]), 0.9, 'F'); doc.text(nBr(vs[i]), X(i), Y(vs[i]) - 2, { align: 'center' }); doc.setTextColor(120); doc.text(dt(q.data).slice(0, 5), X(i), y0 + 2 + h - 2, { align: 'center' }); doc.setTextColor(20); });
+    doc.setLineWidth(0.2);
+  };
+  if (av.length > 1) {
+    if (y > 225) { doc.addPage(); y = 18; }
+    const gw = (W - 2 * M - 8) / 3, gh = 38;
+    graf('Peso (kg)', av.map(a => ({ v: a.peso, data: a.data })), M, y, gw, gh);
+    graf('% de gordura', av.map(a => ({ v: a.gordura, data: a.data })), M + gw + 4, y, gw, gh);
+    graf('Cintura (cm)', av.map(a => ({ v: a.circ?.cintura, data: a.data })), M + 2 * (gw + 4), y, gw, gh);
+    y += gh + 10;
+  }
+  // fotos: antes × agora
+  const temFotos = fotos && (Object.keys(fotos.primeira || {}).length || Object.keys(fotos.ultima || {}).length);
+  if (temFotos) {
+    const lin = [fotos.primeira, fotos.ultima].filter(f => f && Object.keys(f).length && (av.length > 1 || f === fotos.ultima));
+    for (const [idx, f] of lin.entries()) {
+      const rot = lin.length > 1 ? (idx === 0 ? `Antes (${dt(pri.data)})` : `Agora (${dt(ult.data)})`) : `Fotos (${dt(ult.data)})`;
+      const fw = (W - 2 * M - 8) / 3, fh = fw * 1.33;
+      if (y + fh + 10 > 287) { doc.addPage(); y = 18; }
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text(rot, M, y); y += 3;
+      POSICOES_FOTO.forEach(([k, n], i) => { const x = M + i * (fw + 4); doc.setDrawColor(220); doc.rect(x, y, fw, fh);
+        if (f[k]) { try { doc.addImage(f[k], 'JPEG', x + 0.5, y + 0.5, fw - 1, fh - 1, undefined, 'FAST'); } catch {} } else { doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(140); doc.text('sem foto', x + fw / 2, y + fh / 2, { align: 'center' }); doc.setTextColor(20); }
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.text(n, x + fw / 2, y + fh + 4, { align: 'center' }); });
+      y += fh + 10;
+    }
+  }
+  doc.setFontSize(8); doc.setTextColor(130); doc.text(`Gerado em ${new Date().toLocaleDateString('pt-BR')}`, M, 290);
+  return doc;
+}
+// ---------- PDF do recibo / cobrança ----------
+async function pdfRecibo({ jsPDF, negocio, logo, titulo, linhas, total, textoPrincipal, rodape, pix }) {
+  const doc = new jsPDF({ unit: 'mm', format: 'a5' }), W = 148, M = 12; let y = 14;
+  if (logo) { const tm = await tamanhoImagem(logo); if (tm) { const hh = 16, ww = Math.min(40, hh * tm.w / tm.h); try { doc.addImage(logo, logo.startsWith('data:image/png') ? 'PNG' : 'JPEG', W - M - ww, 8, ww, ww * tm.h / tm.w); } catch {} } }
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.text(String(negocio.nome || ''), M, y);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); const info = [negocio.documento ? 'CNPJ/CPF ' + negocio.documento : '', negocio.endereco, negocio.telefone].filter(Boolean).join(' · ');
+  if (info) doc.text(doc.splitTextToSize(info, W - 2 * M - 42), M, y + 5);
+  y += 18; doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.text(titulo, M, y); y += 6;
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); const tp = doc.splitTextToSize(textoPrincipal, W - 2 * M); doc.text(tp, M, y); y += tp.length * 4.4 + 2;
+  doc.autoTable({ startY: y, margin: { left: M, right: M }, body: [...linhas, [{ content: 'Total', styles: { fontStyle: 'bold' } }, { content: total, styles: { fontStyle: 'bold' } }]], styles: { fontSize: 9.5, cellPadding: 1.6 }, columnStyles: { 1: { halign: 'right', cellWidth: 32 } }, theme: 'grid' });
+  y = doc.lastAutoTable.finalY + 6;
+  if (rodape) { const r = doc.splitTextToSize(rodape, W - 2 * M); doc.setFontSize(9); doc.text(r, M, y); y += r.length * 4.2 + 3; }
+  if (pix) {
+    if (y > 150) { doc.addPage(); y = 14; }
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text('Pague com Pix', M, y + 4);
+    doc.addImage(qrDataURL(pix, 6), 'GIF', M, y + 7, 38, 38);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.text('Pix copia e cola:', M + 42, y + 11);
+    doc.setFont('courier', 'normal'); doc.setFontSize(6.5); doc.text(doc.splitTextToSize(pix, W - 2 * M - 42), M + 42, y + 15);
+  }
+  return doc;
+}
+
+</script>
 <script>
 {
 // ================= utilidades =================
@@ -193,11 +396,12 @@ const PADRAO = () => ({
     planos: [{ id: 'p1', nome: 'Mensal', meses: 1, desc: 0 }, { id: 'p3', nome: 'Trimestral', meses: 3, desc: 10 }, { id: 'p6', nome: 'Semestral', meses: 6, desc: 15 }, { id: 'p12', nome: 'Anual', meses: 12, desc: 20 }],
     formas: ['Pix', 'Dinheiro', 'Cartão de débito', 'Cartão de crédito'] },
   alunos: { lista: [] }, financeiro: { assinaturas: [], pagamentos: [] }, treinos: { lista: [] },
+  acompanhamento: { avaliacoes: [], anamneses: {}, termos: [], vagas: [], fixos: [], perguntas: null, termo: null },
   exercicios: { lista: [['Supino reto','Peito'],['Supino inclinado com halteres','Peito'],['Crucifixo','Peito'],['Flexão de braço','Peito'],['Puxada frontal','Costas'],['Remada baixa','Costas'],['Remada unilateral','Costas'],['Barra fixa','Costas'],['Desenvolvimento com halteres','Ombros'],['Elevação lateral','Ombros'],['Rosca direta','Bíceps'],['Rosca martelo','Bíceps'],['Tríceps na polia','Tríceps'],['Tríceps francês','Tríceps'],['Agachamento livre','Pernas'],['Agachamento goblet','Pernas'],['Leg press','Pernas'],['Cadeira extensora','Pernas'],['Mesa flexora','Pernas'],['Afundo','Pernas'],['Stiff','Pernas'],['Panturrilha em pé','Pernas'],['Elevação pélvica','Glúteos'],['Abdução de quadril','Glúteos'],['Prancha','Abdômen'],['Abdominal supra','Abdômen'],['Elevação de pernas','Abdômen'],['Burpee','Funcional'],['Kettlebell swing','Funcional'],['Polichinelo','Funcional'],['Esteira','Cardio'],['Bicicleta ergométrica','Cardio'],['Pular corda','Cardio'],['Alongamento geral','Mobilidade'], ...EX_EXTRA.map(([n, g]) => [n, g])].map(([nome, grupo]) => ({ id: uid() + Math.random().toString(36).slice(2, 4), nome, grupo, ...(EX_PADRAO[nome] ? { gif: EX_PADRAO[nome].gif || undefined, dica: EX_PADRAO[nome].dica, padraoAplicado: true } : {}) })) }
 });
 // exercícios acrescentados depois da primeira versão (dezembro/2026): entram na lista de quem já usa o app, sem duplicar
 const EX_EXTRA = [["Crossover", "Peito", []], ["Remada curvada", "Costas", []], ["Levantamento terra", "Costas", []], ["Elevação frontal", "Ombros", []], ["Crucifixo inverso", "Ombros", []], ["Rosca alternada", "Bíceps", []], ["Mergulho no banco", "Tríceps", []], ["Coice na polia", "Glúteos", []], ["Abdominal bicicleta", "Abdômen", []], ["Corda naval", "Funcional", []], ["Box jump", "Funcional", []], ["Adução de quadril (cadeira adutora)", "Pernas", ["adutora", "cadeira adutora", "adução de quadril", "adução"]], ["Cadeira flexora", "Pernas", ["flexora sentada", "flexora sentado"]], ["Panturrilha sentado", "Pernas", ["panturrilha sentada", "gêmeos sentado"]], ["Agachamento sumô", "Pernas", ["sumô", "agachamento sumo"]], ["Hack", "Pernas", ["agachamento hack", "hack squat", "hack machine"]], ["Afundo estático com halteres", "Pernas", ["agachamento búlgaro", "búlgaro", "split squat"]], ["Passada (avanço caminhando)", "Pernas", ["passada", "avanço", "afundo caminhando"]], ["Agachamento no Smith", "Pernas", ["agachamento smith", "smith"]], ["Subida no banco (step up)", "Pernas", ["step up", "subida no step", "subida no banco"]], ["Levantamento terra sumô", "Pernas", ["terra sumô", "levantamento terra sumo"]], ["Supino declinado", "Peito", []], ["Supino inclinado com barra", "Peito", ["supino inclinado"]], ["Supino reto com halteres", "Peito", ["supino com halteres"]], ["Crucifixo inclinado", "Peito", []], ["Voador (peck deck)", "Peito", ["voador", "peck deck", "crucifixo máquina", "peitoral máquina", "fly"]], ["Mergulho nas paralelas", "Peito", ["paralelas", "mergulho paralela", "dips"]], ["Pullover com halter", "Peito", ["pullover"]], ["Puxada triângulo", "Costas", ["puxada com triângulo", "puxada fechada"]], ["Puxada supinada", "Costas", ["puxada invertida"]], ["Remada cavalinho", "Costas", ["cavalinho", "remada t"]], ["Extensão lombar (hiperextensão)", "Costas", ["hiperextensão", "lombar", "extensão lombar"]], ["Desenvolvimento na máquina", "Ombros", ["desenvolvimento máquina"]], ["Desenvolvimento Arnold", "Ombros", ["arnold press"]], ["Remada alta", "Ombros", []], ["Encolhimento com halteres", "Ombros", ["encolhimento", "encolhimento de ombros"]], ["Face pull", "Ombros", []], ["Rosca Scott", "Bíceps", ["scott"]], ["Rosca concentrada", "Bíceps", []], ["Tríceps testa", "Tríceps", ["testa"]], ["Tríceps corda", "Tríceps", ["tríceps na corda", "triceps corda"]], ["Abdominal infra", "Abdômen", ["infra", "abdominal inferior"]], ["Abdominal oblíquo", "Abdômen", ["oblíquo"]], ["Prancha lateral", "Abdômen", []], ["Abdominal russo (russian twist)", "Abdômen", ["russian twist", "giro russo", "abdominal russo"]], ["Elevação de pernas na barra", "Abdômen", ["elevação de pernas suspenso"]], ["Abdominal com roda", "Abdômen", ["roda abdominal", "abdominal roda"]], ["Escalador (mountain climber)", "Funcional", ["mountain climber", "escalador", "escalada"]], ["Glúteo quatro apoios", "Glúteos", ["glúteo 4 apoios", "4 apoios", "quatro apoios"]], ["Ponte de glúteo", "Glúteos", ["ponte", "ponte glútea"]], ["Agachamento com peso do corpo", "Funcional", ["agachamento sem peso"]], ["Elíptico (transport)", "Cardio", ["elíptico", "transport"]], ["Remo ergômetro", "Cardio", ["remo", "remo indoor"]]];
-const PARTES = ['config', 'alunos', 'financeiro', 'treinos', 'exercicios'];
+const PARTES = ['config', 'alunos', 'financeiro', 'treinos', 'exercicios', 'acompanhamento'];
 let D = PADRAO(), db = null, uidUser = null, ondeSalva = 'neste aparelho';
 const filas = {}, sujo = new Set();
 const limpo = () => Object.fromEntries(PARTES.map(k => [k, JSON.parse(JSON.stringify(D[k]))]));
@@ -324,6 +528,8 @@ async function midiaLer(exId) {
 async function todasMidias() { // para a cópia de segurança
   const out = [];
   for (const e of D.exercicios.lista) if (e.temMidia) { const m = await midiaLer(e.id); if (m) out.push({ id: e.id, tipo: m.tipo, url: m.url.startsWith('data:') ? m.url : await paraDataUrl(await (await fetch(m.url)).blob()) }); }
+  const ac = D.acompanhamento || {}, chaves = [...(ac.avaliacoes || []).flatMap(x => (x.fotos || []).map(k => `av:${x.id}:${k}`)), ...(ac.termos || []).filter(t => t.temAssin).map(t => `termo:${t.id}`)];
+  for (const k of chaves) { const m = await midiaLer(k); if (m) out.push({ id: k, tipo: m.tipo, url: m.url.startsWith('data:') ? m.url : await paraDataUrl(await (await fetch(m.url)).blob()) }); }
   return out;
 }
 async function restaurarMidias(lista) { for (const m of lista || []) { try { await midiaSalvar(m.id, await deDataUrl(m.url)); } catch {} } }
@@ -447,6 +653,7 @@ function tInicio() {
       <div class="kpi"><span class="peq mudo">Para cobrar</span><b>${cobrar.length}</b><span class="peq" style="color:var(--perigo)">${atrasados} em atraso</span></div>
       <button class="kpi" data-k="treinos"><span class="peq mudo">Treinos para trocar</span><b>${trocar.length}</b><span class="peq mudo">nos próximos 7 dias</span></button>
     </div>
+    ${cartaoHorariosHoje()}
     <div class="card"><h2>Para cobrar</h2>
       ${cobrar.length ? cobrar.map(({ a, x }) => { const w = whats(a.tel, textoCobranca(a, x)); return `<div class="item"><span class="av">${esc(ini(a.nome))}</span>
         <div class="meio"><b><a href="#" data-ficha="${a.id}" style="color:inherit;text-decoration:none">${esc(a.nome)}</a></b>${etqSit(x)}</div>
@@ -521,6 +728,7 @@ function tFicha() {
       ${x ? `<div class="lin" style="margin-top:6px"><span class="mudo peq">Plano atual</span><span>${esc(x.s.servicoNome)} · ${esc(x.s.planoNome)}</span></div>` : ''}
       ${a.obs ? `<p class="peq" style="margin:10px 0 0"><b>Obs.:</b> ${esc(a.obs)}</p>` : ''}</div>
     ${cartaoMedidas(a.peso, a.altura, 'Medidas')}
+    ${cartaoAcomp(a)}
     <div class="card"><h2>Treinos</h2>${trs.length ? trs.map(t => `<div class="item" data-vt="${t.id}" style="cursor:pointer"><div class="meio"><b>${esc(t.nome)}</b><span class="peq mudo">${[...new Set(t.itens.map(i => i.div))].join(' ')} · ${t.itens.length} exercício(s)${t.troca ? ` · trocar em ${br(t.troca)}` : ''}</span></div>${treinoValidade(t)}</div>`).join('') : '<div class="vazio">Nenhum treino ainda.</div>'}</div>
     <div class="card"><h2>Vendas e pagamentos</h2><p class="peq mudo" style="margin:-4px 0 4px">Toque numa venda para ver recibo, corrigir ou cancelar.</p>${pags.length ? pags.map(p => `<div class="item" data-pag="${p.id}" style="cursor:pointer;${p.situacao === 'cancelado' ? 'opacity:.6' : ''}"><div class="meio"><b>${esc(p.desc)}</b><span class="peq mudo">${p.situacao === 'pago' ? `${br(p.data)} · ${esc(p.forma)}` : p.situacao === 'cancelado' ? `cancelada em ${br(p.canceladoEm)}${p.motivoCancel ? ' · ' + esc(p.motivoCancel) : ''}` : 'pendente'}</span></div>
       <b class="num" style="${p.situacao === 'cancelado' ? 'text-decoration:line-through' : ''}">${brl(p.valor)}</b>${p.situacao === 'pendente' ? `<button class="sec" data-receber="${p.id}" style="padding:9px 12px">Recebi</button>` : `<span class="mudo">›</span>`}</div>`).join('') : '<div class="vazio">Nenhuma venda.</div>'}</div>`;
@@ -534,6 +742,7 @@ ligar.ficha = () => {
   $('#app').querySelectorAll('[data-vt]').forEach(el => el.onclick = () => ir('verTreino', el.dataset.vt));
   $('#app').querySelectorAll('[data-receber]').forEach(b => b.onclick = e => { e.stopPropagation(); modalReceber(b.dataset.receber); });
   $('#app').querySelectorAll('[data-pag]').forEach(el => el.onclick = () => modalPagamento(el.dataset.pag));
+  ligarAcomp(a);
 };
 
 // ================= Venda =================
@@ -661,7 +870,7 @@ function modalPagamento(pid) {
     ${p.situacao === 'cancelado' ? `<p class="peq" style="margin:6px 0 0">Cancelada em ${br(p.canceladoEm)}${p.motivoCancel ? ` · motivo: ${esc(p.motivoCancel)}` : ''}</p>` : ''}
     <div style="display:grid;gap:8px;margin-top:16px">
       ${p.situacao === 'pago' ? '<button id="pr">Recibo</button><button class="sec" id="pc">Corrigir forma ou data</button><button class="sec" id="pv">Não recebi: voltar para pendente</button>' : ''}
-      ${p.situacao === 'pendente' ? '<button id="prec">Recebi</button>' : ''}
+      ${p.situacao === 'pendente' ? '<button id="prec">Recebi</button><button class="sec" id="ppix">Cobrança com Pix</button>' : ''}
       ${p.situacao !== 'cancelado' ? `<button class="sec" id="pcv">Corrigir venda (${s ? 'plano, datas ou valor' : 'descrição ou valor'})</button>` : ''}
       ${p.situacao === 'cancelado' ? '<button class="sec" id="pre">Desfazer o cancelamento</button>' : `<button class="perigo" id="pcan">Cancelar esta venda</button>`}
       <button class="sec" data-fechar>Fechar</button></div>`, f => {
@@ -669,6 +878,7 @@ function modalPagamento(pid) {
     q('#pr')?.addEventListener('click', () => modalRecibo(p.id));
     q('#pcv')?.addEventListener('click', () => modalCorrigirVenda(p.id));
     q('#prec')?.addEventListener('click', () => modalReceber(p.id));
+    q('#ppix')?.addEventListener('click', () => modalCobrancaPix(p.id));
     q('#pc')?.addEventListener('click', () => modalReceber(p.id, true));
     q('#pv')?.addEventListener('click', () => confirmar('Voltar para pendente?', 'O valor sai do recebido e volta para "a receber".', 'Voltar para pendente', () => {
       const antes = { forma: p.forma, data: p.data }; p.situacao = 'pendente'; p.forma = ''; p.data = ''; salvar('financeiro'); desenhar();
@@ -728,8 +938,8 @@ function modalRecibo(pid) {
   const p = D.financeiro.pagamentos.find(x => x.id === pid); if (!p) return; const a = aluno(p.alunoId);
   const txt = `*Recibo* — ${D.config.negocio || 'Personal'}\nRecebi de ${a?.nome || 'aluno'} o valor de ${brl(p.valor)}, referente a ${p.desc}.\nPago em ${br(p.data)} — ${p.forma}.\nObrigado!`;
   const w = whats(a?.tel, txt);
-  folha(`<h2>Recibo</h2><pre class="msg">${esc(txt)}</pre><div class="acoes"><button class="sec" data-fechar>Fechar</button><button class="sec" id="cp">Copiar</button>${w ? `<a class="bt whats" href="${w}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>` : ''}</div>`,
-    f => f.querySelector('#cp').onclick = () => copiar(txt));
+  folha(`<h2>Recibo</h2><pre class="msg">${esc(txt)}</pre><div class="acoes"><button class="sec" data-fechar>Fechar</button><button class="sec" id="cp">Copiar</button><button class="sec" id="rpdf">PDF</button>${w ? `<a class="bt whats" href="${w}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>` : ''}</div>`,
+    f => { f.querySelector('#cp').onclick = () => copiar(txt); f.querySelector('#rpdf').onclick = () => pdfReciboP(p, false); });
 }
 async function copiar(t) { try { await navigator.clipboard.writeText(t); toast('Copiado!'); } catch { toast('Não deu para copiar neste aparelho.'); } }
 
@@ -797,7 +1007,7 @@ function tEditarTreino() {
   const modelos = D.treinos.lista.filter(t => t.modelo);
   return `${BTVOLTAR}<div class="topo" style="padding-top:8px"><h1>${T.id ? 'Alterar' : 'Novo'} ${T.modelo ? 'modelo' : 'treino'}</h1></div>
     <div class="card">
-      ${T.modelo ? '' : `<label for="ta" style="margin-top:0">Aluno *</label><select id="ta"><option value="">Escolha o aluno…</option>${alunos().map(a => `<option value="${a.id}" ${a.id === T.alunoId ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</select>`}
+      ${T.modelo ? '' : alertaParq(T.alunoId)}${T.modelo ? '' : `<label for="ta" style="margin-top:0">Aluno *</label><select id="ta"><option value="">Escolha o aluno…</option>${alunos().map(a => `<option value="${a.id}" ${a.id === T.alunoId ? 'selected' : ''}>${esc(a.nome)}</option>`).join('')}</select>`}
       <label for="tn" ${T.modelo ? 'style="margin-top:0"' : ''}>Nome do treino *</label><input id="tn" placeholder="ex.: Hipertrofia — fase 1" value="${esc(T.nome)}">
       <label for="to">Objetivo</label><input id="to" placeholder="ex.: ganhar força" value="${esc(T.objetivo)}">
       ${T.modelo ? '' : `<div class="col2"><div><label for="ti">Início</label><input id="ti" type="date" value="${esc(T.inicio)}"></div><div><label for="tt">Trocar em</label><input id="tt" type="date" value="${esc(T.troca)}"></div></div>
@@ -1039,6 +1249,22 @@ const AJUDA = [
     ['Colocar vídeo ou GIF num exercício', ['Abra Mais → Exercícios e toque no exercício.', 'Cole um link do YouTube, ou anexe um vídeo ou GIF seu (até 4 MB).', 'Escreva a dica de como fazer e salve.']],
     ['Criar um exercício novo', ['Em Mais → Exercícios, toque em "+ Exercício novo".']],
   ]],
+  ['Avaliação física, anamnese e termo', 'Medidas, fotos, PAR-Q e termo de responsabilidade na ficha do aluno.', [
+    ['Fazer uma avaliação física', ['Abra a ficha do aluno e, em "Avaliação física", toque em "+ Nova".', 'Preencha peso, altura e % de gordura: o app calcula IMC, massa magra e massa gorda em kg.', 'Preencha as circunferências que mediu e, se quiser, tire as fotos de frente, lado e costas.', 'Toque em "Salvar".']],
+    ['Mandar o PDF de evolução', ['Na ficha, toque em "PDF de evolução".', 'O PDF sai com sua logo, a tabela "antes × agora", os gráficos e as fotos lado a lado. Escolha o WhatsApp para enviar.']],
+    ['Preencher a anamnese (PAR-Q)', ['Na ficha, em "Anamnese (PAR-Q)", toque em "Preencher".', 'Responda as 7 perguntas do PAR-Q e as outras informações.', 'Se alguma resposta for "sim", aparece um aviso vermelho na ficha e ao montar o treino: peça liberação médica.']],
+    ['Termo de responsabilidade', ['Na ficha, toque em "Imprimir para assinar" (gera o PDF para imprimir) ou em "Assinar no celular" (o aluno assina com o dedo).', 'Quando o termo de papel voltar assinado, toque em "Voltou assinado".', 'Para mudar o texto do termo ou as perguntas da anamnese: Mais → Meu negócio → Anamnese e termo.']],
+  ]],
+  ['Horários fixos', 'Grade da semana com vagas, para lembrar quem treina em cada horário.', [
+    ['Montar a grade', ['Abra Mais → Horários.', 'Marque os dias, escolha o horário e as vagas e toque em "+ Adicionar".']],
+    ['Pôr o aluno num horário', ['Na ficha do aluno, em "Horários fixos", toque em "Escolher".', 'Marque os horários dele. Os cheios aparecem apagados.']],
+    ['Ver quem vem hoje', ['No Início aparece o cartão "Horários fixos de hoje", com os alunos e as vagas de cada horário.']],
+  ]],
+  ['Pix com código QR', 'Cobrança com QR Code e copia e cola, e PDF do recibo.', [
+    ['Cadastrar o Pix', ['Em Mais → Meu negócio, preencha a chave Pix, o nome (como está no banco) e a cidade, e toque em "Salvar".']],
+    ['Cobrar com Pix', ['Toque numa venda pendente e em "Cobrança com Pix".', 'Mostre o QR Code para o aluno, copie o código ou envie pelo WhatsApp (o código vai na mensagem). Também dá para gerar o PDF.', 'Quando o dinheiro cair, confira no banco e toque em "Recebi".']],
+    ['PDF do recibo', ['Toque numa venda recebida, em "Recibo" e em "PDF".']],
+  ]],
   ['Cópia de segurança e trocar de celular', 'Para não perder os dados.', [
     ['Fazer uma cópia de segurança', ['Abra Mais → Dados.', 'Toque em "Enviar para o Drive" e escolha o Google Drive (ou "Baixar cópia").', 'Faça isso de vez em quando, por exemplo uma vez por semana.']],
     ['Levar tudo para outro celular', ['No celular antigo, faça a cópia e envie para o Drive.', 'No celular novo, instale o app, abra Mais → Dados e, em "Restaurar uma cópia", escolha o arquivo salvo.']],
@@ -1081,8 +1307,11 @@ function tMais() {
     <input id="clogo" type="file" accept="image/png,image/jpeg,image/webp" hidden>
     <div class="col2"><button class="sec" id="clogob">${c.logo ? 'Trocar logo' : 'Escolher logo'}</button>${c.logo ? '<button class="perigo" id="clogox">Tirar logo</button>' : ''}</div></div>
     <div class="card"><label for="cn" style="margin-top:0">Seu nome ou do negócio</label><input id="cn" value="${esc(c.negocio)}" placeholder="aparece nos recibos e treinos">
-    <label for="ct">Seu WhatsApp</label><input id="ct" inputmode="tel" value="${esc(c.telefone)}"><label for="cp2">Chave Pix</label><input id="cp2" value="${esc(c.pix)}" placeholder="vai junto na mensagem de cobrança">
-    <button id="csal" style="width:100%;margin-top:14px">Salvar</button></div>`;
+    <label for="ct">Seu WhatsApp</label><input id="ct" inputmode="tel" value="${esc(c.telefone)}"><label for="cp2">Chave Pix</label><input id="cp2" value="${esc(c.pix)}" placeholder="CPF, CNPJ, e-mail, telefone (+55…) ou chave aleatória">
+    <div class="col2"><div><label for="cpn">Nome no Pix</label><input id="cpn" maxlength="25" value="${esc(c.pixNome || '')}" placeholder="como está no banco"></div><div><label for="cpc">Cidade</label><input id="cpc" maxlength="15" value="${esc(c.pixCidade || '')}"></div></div>
+    <p class="peq mudo" style="margin:4px 0 0">Com chave, nome e cidade, a cobrança sai com código QR e "copia e cola" do Pix, sem taxa.</p>
+    <button id="csal" style="width:100%;margin-top:14px">Salvar</button></div>${corpoTextosAcomp()}`;
+  if (abaMais === 'horarios') corpo = corpoHorarios();
   if (abaMais === 'precos') corpo = `<div class="card"><h2>Serviços (preço por mês)</h2>${c.servicos.map((s, i) => `<div class="lin" style="margin-bottom:8px"><input data-sn="${i}" value="${esc(s.nome)}" aria-label="Nome do serviço"><input data-sp="${i}" value="${String(s.preco).replace('.', ',')}" inputmode="decimal" style="max-width:110px" aria-label="Preço por mês"><button class="fan" data-sx="${i}" style="color:var(--perigo)" aria-label="Tirar">✕</button></div>`).join('')}
       <button class="sec" id="sadd" style="width:100%">+ Serviço</button></div>
     <div class="card"><h2>Planos</h2><p class="peq mudo" style="margin-top:0">Meses e desconto sobre o preço mensal.</p>${c.planos.map((p, i) => `<div class="lin" style="margin-bottom:8px"><input data-pn="${i}" value="${esc(p.nome)}" aria-label="Nome do plano"><input data-pm="${i}" value="${p.meses}" inputmode="numeric" style="max-width:64px" aria-label="Meses"><input data-pd="${i}" value="${p.desc}" inputmode="decimal" style="max-width:64px" aria-label="Desconto em %"><span class="mudo">%</span><button class="fan" data-px="${i}" style="color:var(--perigo)" aria-label="Tirar">✕</button></div>`).join('')}
@@ -1099,7 +1328,7 @@ function tMais() {
     <p class="peq mudo" style="margin:6px 0 0">Telas e funções: versão ${esc(window.VERSAO_WEB || '')}${NATIVO ? ' (atualizam sozinhas pelo GitHub quando há internet)' : ''}.</p>
     ${telasProntas ? `<button id="aplicar" style="width:100%;margin-top:10px">Aplicar atualização ${esc(telasProntas)}</button>` : ''}
     ${versaoNova ? `<a class="bt" href="${LINK_APK}" target="_blank" rel="noopener" style="width:100%;margin-top:10px">Baixar o app novo (${esc(versaoNova)})</a>` : NATIVO ? '<button class="sec" id="chkv" style="width:100%;margin-top:10px">Procurar atualização</button>' : ''}</div>`;
-  return `<div class="topo"><h1>Mais</h1></div><div class="abas">${aba('negocio', 'Meu negócio')}${aba('precos', 'Preços e planos')}${aba('exercicios', 'Exercícios')}${aba('backup', 'Dados')}${aba('ajuda', 'Ajuda')}</div>${corpo}`;
+  return `<div class="topo"><h1>Mais</h1></div><div class="abas">${aba('negocio', 'Meu negócio')}${aba('precos', 'Preços e planos')}${aba('exercicios', 'Exercícios')}${aba('horarios', 'Horários')}${aba('backup', 'Dados')}${aba('ajuda', 'Ajuda')}</div>${corpo}`;
 }
 ligar.mais = () => {
   const A = $('#app'), g = id => A.querySelector(id), c = D.config;
@@ -1110,7 +1339,9 @@ ligar.mais = () => {
   g('#clogo')?.addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; if (f.size > 15 * 1024 * 1024) return toast('Imagem muito grande (máximo 15 MB).');
     try { const antes = c.logo; const r = await reduzirImagem(f); c.logo = r.url; salvar('config'); desenhar(); toast('Logo salva.', { rotulo: 'Desfazer', fn: () => { c.logo = antes; if (!antes) delete c.logo; salvar('config'); desenhar(); } }); } catch { toast('Não consegui abrir essa imagem.'); } });
   g('#clogox')?.addEventListener('click', () => { const antes = c.logo; delete c.logo; salvar('config'); desenhar(); toast('Logo tirada.', { rotulo: 'Desfazer', fn: () => { c.logo = antes; salvar('config'); desenhar(); } }); });
-  g('#csal')?.addEventListener('click', () => { c.negocio = g('#cn').value.trim(); c.telefone = g('#ct').value.trim(); c.pix = g('#cp2').value.trim(); salvar('config'); toast('Salvo.'); });
+  g('#csal')?.addEventListener('click', () => { c.negocio = g('#cn').value.trim(); c.telefone = g('#ct').value.trim(); c.pix = g('#cp2').value.trim(); c.pixNome = g('#cpn').value.trim(); c.pixCidade = g('#cpc').value.trim(); salvar('config'); toast('Salvo.'); });
+  g('#tsal')?.addEventListener('click', () => { const perg = g('#tperg').value.split('\n').map(x => x.trim()).filter(Boolean); D.acompanhamento.perguntas = perg.length ? perg : null; D.acompanhamento.termo = g('#ttermo').value.trim() || null; salvar('acompanhamento'); toast('Anamnese e termo salvos.'); });
+  if (abaMais === 'horarios') ligarHorarios(A);
   if (abaMais === 'precos') {
     const lerP = () => { c.servicos.forEach((s, i) => { s.nome = g(`[data-sn="${i}"]`).value.trim() || s.nome; s.preco = centavos(g(`[data-sp="${i}"]`).value) / 100; }); c.planos.forEach((p, i) => { p.nome = g(`[data-pn="${i}"]`).value.trim() || p.nome; p.meses = Math.max(1, parseInt(g(`[data-pm="${i}"]`).value, 10) || 1); p.desc = Math.min(100, Math.max(0, Number(String(g(`[data-pd="${i}"]`).value).replace(',', '.')) || 0)); }); };
     g('#sadd').onclick = () => { lerP(); c.servicos.push({ id: uid(), nome: 'Novo serviço', preco: 0 }); desenhar(); };
@@ -1144,6 +1375,262 @@ ligar.mais = () => {
   g('#bdesc')?.addEventListener('click', () => { ANTES = null; gravarAntes(); desenhar(); toast('Descartado.'); });
   g('#bzera')?.addEventListener('click', () => confirmar('Apagar tudo?', 'Alunos, vendas e treinos serão apagados. Logo depois ainda dá para voltar atrás em Mais → Dados.', 'Apagar tudo', () => { guardarAntes('apagar tudo'); D = PADRAO(); salvar(...PARTES); toast('Tudo apagado.'); ir('inicio', null, false); }));
 };
+
+// ================= Acompanhamento (avaliação física, anamnese, termo), horários fixos e Pix =================
+const AC = () => D.acompanhamento;
+const DIAS_SEM = [['seg', 'Seg'], ['ter', 'Ter'], ['qua', 'Qua'], ['qui', 'Qui'], ['sex', 'Sex'], ['sab', 'Sáb'], ['dom', 'Dom']];
+const nomeDia = d => (DIAS_SEM.find(x => x[0] === d) || [d, d])[1];
+const diaDe = s => ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'][dt(s).getDay()];
+const numAv = v => { if (v === '' || v === null || v === undefined) return null; const n = Number(String(v).replace(',', '.')); return Number.isFinite(n) ? n : null; };
+const chaveFoto = (avId, pos) => `av:${avId}:${pos}`, chaveAssin = tId => `termo:${tId}`;
+async function dataUrlDe(chave) { const m = await midiaLer(chave); if (!m) return null; return m.url.startsWith('data:') ? m.url : paraDataUrl(await (await fetch(m.url)).blob()); }
+const avaliacoesDe = id => AC().avaliacoes.filter(x => x.alunoId === id).sort((p, q) => p.data.localeCompare(q.data));
+const parqSim = id => (AC().anamneses[id]?.parq || []).map((v, i) => v ? i : -1).filter(i => i >= 0);
+function alertaParq(id) {
+  if (!id) return ''; const s = parqSim(id);
+  if (s.length) return `<div class="aviso aviso-saude">⚠ Atenção à saúde: respondeu "sim" no PAR-Q (${s.map(i => 'pergunta ' + (i + 1)).join(', ')}). Peça liberação médica antes de treinar.</div>`;
+  return AC().anamneses[id] ? '' : '<div class="aviso" style="font-weight:500">Este aluno ainda não tem anamnese (PAR-Q). Preencha na ficha dele.</div>';
+}
+async function salvarPdfDoc(doc, nome, titulo) {
+  if (NATIVO) { const w = await PL('Filesystem').writeFile({ path: nome, data: doc.output('datauristring').split(',')[1], directory: 'CACHE' }); await PL('Share').share({ title: titulo, files: [w.uri] }); return; }
+  const blob = doc.output('blob'), f = new File([blob], nome, { type: 'application/pdf' });
+  if (navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f], title: titulo }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
+  const u = URL.createObjectURL(blob), el = document.createElement('a'); el.href = u; el.download = nome; document.body.appendChild(el); el.click(); el.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); toast('PDF baixado.');
+}
+const arqNome = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 ._-]/g, '').trim().replace(/\s+/g, '-').slice(0, 80) + '.pdf';
+const erroPdf = e => { if (e?.name !== 'AbortError' && !/cancel/i.test(String(e?.message || e))) toast('Não consegui gerar o PDF: ' + (e?.message || e)); };
+
+function cartaoAcomp(a) {
+  const av = avaliacoesDe(a.id), u = av[av.length - 1], cu = u ? composicao(u) : null, an = AC().anamneses[a.id];
+  const tm = AC().termos.filter(t => t.alunoId === a.id).sort((p, q) => q.criado.localeCompare(p.criado));
+  const fx = AC().fixos.filter(f => f.alunoId === a.id).sort((p, q) => (DIAS_SEM.findIndex(d => d[0] === p.dia) - DIAS_SEM.findIndex(d => d[0] === q.dia)) || p.hora.localeCompare(q.hora));
+  const rot = x => x.data.slice(8, 10) + '/' + x.data.slice(5, 7);
+  return `<div class="card">${parqSim(a.id).length ? alertaParq(a.id) : ''}
+      <div class="lin"><h2 style="margin:0">Avaliação física</h2><button class="fan" id="nova-av">+ Nova</button></div>
+      ${u ? `<div class="medidas" style="margin-top:10px"><div><span class="peq mudo">Peso</span><b>${nBr(u.peso)}</b><span class="peq mudo">kg</span></div><div><span class="peq mudo">% gordura</span><b>${nBr(u.gordura)}</b><span class="peq mudo">%</span></div><div><span class="peq mudo">IMC</span><b>${nBr(cu.imc)}</b><span class="peq mudo">&nbsp;</span></div>
+          <div><span class="peq mudo">Massa magra</span><b>${nBr(cu.massaMagra)}</b><span class="peq mudo">kg</span></div><div><span class="peq mudo">Massa gorda</span><b>${nBr(cu.massaGorda)}</b><span class="peq mudo">kg</span></div><div><span class="peq mudo">Cintura</span><b>${nBr(u.circ?.cintura)}</b><span class="peq mudo">cm</span></div></div>
+        ${av.length > 1 ? `<div style="margin-top:10px"><b class="peq">Peso (kg)</b>${graficoSvg(av.map(x => ({ v: x.peso, r: rot(x) })), { cor: 'var(--pri)' })}<b class="peq">% de gordura</b>${graficoSvg(av.map(x => ({ v: x.gordura, r: rot(x) })), { cor: 'var(--pri)' })}</div>` : ''}
+        ${[...av].reverse().map(x => `<div class="item" data-av="${x.id}" style="cursor:pointer"><div class="meio"><b>${br(x.data)}</b><span class="peq mudo">${nBr(x.peso)} kg · ${nBr(x.gordura)}% gordura${x.fotos?.length ? ` · ${x.fotos.length} foto(s)` : ''}</span></div><span class="mudo">›</span></div>`).join('')}
+        <button class="sec" id="pdf-evol" style="width:100%;margin-top:10px">PDF de evolução</button>` : '<div class="vazio">Nenhuma avaliação ainda.</div>'}</div>
+    <div class="card"><div class="lin"><h2 style="margin:0">Anamnese (PAR-Q)</h2><button class="fan" id="anamnese">${an ? 'Ver / editar' : 'Preencher'}</button></div>
+      <p class="peq mudo" style="margin:6px 0 0">${an ? `Preenchida em ${br(an.em.slice(0, 10))}. ${parqSim(a.id).length ? '<b style="color:var(--perigo)">Tem resposta "sim" no PAR-Q.</b>' : 'Todas as respostas do PAR-Q foram "não".'}` : 'Ainda não preenchida.'}</p></div>
+    <div class="card"><h2>Termo de responsabilidade</h2>
+      <div class="col2"><button class="sec" id="termo-papel">Imprimir para assinar</button><button class="sec" id="termo-digital">Assinar no celular</button></div>
+      ${tm.map(t => `<div class="item"><div class="meio"><b>${br(t.criado.slice(0, 10))}</b><span class="peq mudo">${t.forma === 'digital' ? 'assinado no celular' : 'papel'} · ${t.assinadoEm ? '<span class="etq e-ok">assinado</span>' : '<span class="etq e-al">aguardando assinatura</span>'}</span></div>
+        ${!t.assinadoEm ? `<button class="fan" data-marcar="${t.id}">Voltou assinado</button>` : ''}<button class="fan" data-termo="${t.id}">Ver</button></div>`).join('')}</div>
+    <div class="card"><div class="lin"><h2 style="margin:0">Horários fixos</h2><button class="fan" id="horarios-aluno">Escolher</button></div>
+      <p style="margin:8px 0 0">${fx.length ? fx.map(f => `<span class="etq">${nomeDia(f.dia)} ${f.hora}</span>`).join(' ') : '<span class="peq mudo">Sem horário fixo.</span>'}</p></div>`;
+}
+function ligarAcomp(a) {
+  const A = $('#app');
+  A.querySelector('#nova-av')?.addEventListener('click', () => modalAvaliacaoP(a, null));
+  A.querySelectorAll('[data-av]').forEach(el => el.onclick = () => modalAvaliacaoP(a, AC().avaliacoes.find(x => x.id === el.dataset.av)));
+  A.querySelector('#pdf-evol')?.addEventListener('click', () => pdfEvolucaoP(a));
+  A.querySelector('#anamnese')?.addEventListener('click', () => modalAnamneseP(a));
+  A.querySelector('#termo-papel')?.addEventListener('click', () => modalTermoP(a, 'papel'));
+  A.querySelector('#termo-digital')?.addEventListener('click', () => modalTermoP(a, 'digital'));
+  A.querySelectorAll('[data-termo]').forEach(b => b.onclick = () => verTermoP(AC().termos.find(t => t.id === b.dataset.termo)));
+  A.querySelectorAll('[data-marcar]').forEach(b => b.onclick = () => { const t = AC().termos.find(x => x.id === b.dataset.marcar); t.assinadoEm = new Date().toISOString(); salvar('acompanhamento'); desenhar(); toast('Termo marcado como assinado.', { rotulo: 'Desfazer', fn: () => { t.assinadoEm = null; salvar('acompanhamento'); desenhar(); } }); });
+  A.querySelector('#horarios-aluno')?.addEventListener('click', () => modalHorariosAlunoP(a));
+}
+
+function modalAvaliacaoP(a, x) {
+  const novo = !x; const v = x || { data: hoje(), peso: a.peso || '', altura: a.altura || '', gordura: '', circ: {}, obs: '', fotos: [] };
+  folha(`<h2>${novo ? 'Nova avaliação' : 'Avaliação de ' + br(v.data)}</h2><p class="peq mudo" style="margin-top:-6px">${esc(a.nome)}</p>
+    <label for="avd" style="margin-top:0">Data</label><input id="avd" type="date" value="${esc(v.data)}">
+    <div class="col2"><div><label for="avp">Peso (kg)</label><input id="avp" inputmode="decimal" value="${esc(v.peso ?? '')}"></div><div><label for="ava">Altura (m)</label><input id="ava" inputmode="decimal" placeholder="1,75" value="${esc(v.altura ?? '')}"></div></div>
+    <label for="avg">% de gordura</label><input id="avg" inputmode="decimal" value="${esc(v.gordura ?? '')}" placeholder="da bioimpedância ou outro método">
+    <p class="peq" id="avc" style="margin:8px 0 0"></p>
+    <h3 class="ajh">Circunferências (cm)</h3><div class="col2">${CIRCUNFERENCIAS.map(([k, n]) => `<div><label for="c_${k}" style="margin-top:4px">${n}</label><input id="c_${k}" inputmode="decimal" value="${esc(v.circ?.[k] ?? '')}"></div>`).join('')}</div>
+    <h3 class="ajh">Fotos</h3><div class="fotos-av">${POSICOES_FOTO.map(([k, n]) => `<div><div class="foto-av" data-ver="${k}"><span class="peq mudo">${n}</span></div><input type="file" accept="image/*" capture="environment" data-foto="${k}" hidden>
+      <button class="fan" data-escolher="${k}">${v.fotos?.includes(k) ? 'Trocar' : 'Pôr foto'}</button>${v.fotos?.includes(k) ? `<button class="fan" style="color:var(--perigo)" data-tirar="${k}">Tirar</button>` : ''}</div>`).join('')}</div>
+    <label for="avo">Observações</label><textarea id="avo" rows="2">${esc(v.obs || '')}</textarea>
+    <div class="acoes">${novo ? '' : '<button class="perigo" id="avx" style="margin-right:auto">Apagar</button>'}<button class="sec" data-fechar>Cancelar</button><button id="avs">Salvar</button></div>`, f => {
+    const q = s => f.querySelector(s); const fotosNovas = {}, tirar = new Set();
+    const mostra = () => { const c = composicao({ peso: numAv(q('#avp').value), altura: numAv(q('#ava').value), gordura: numAv(q('#avg').value) });
+      q('#avc').innerHTML = [c.imc ? `IMC <b>${nBr(c.imc)}</b>` : '', c.massaMagra !== null ? `Massa magra <b>${nBr(c.massaMagra)} kg</b>` : '', c.massaGorda !== null ? `Massa gorda <b>${nBr(c.massaGorda)} kg</b>` : ''].filter(Boolean).join(' · '); };
+    ['#avp', '#ava', '#avg'].forEach(s => q(s).oninput = mostra); mostra();
+    const verFoto = (k, url) => { q(`[data-ver=${k}]`).innerHTML = url ? `<img src="${url}" alt="">` : `<span class="peq mudo">${POSICOES_FOTO.find(p => p[0] === k)[1]}</span>`; };
+    if (!novo) (v.fotos || []).forEach(async k => { const m = await midiaLer(chaveFoto(v.id, k)); if (m) verFoto(k, m.url); });
+    f.querySelectorAll('[data-escolher]').forEach(b => b.onclick = () => q(`[data-foto=${b.dataset.escolher}]`).click());
+    f.querySelectorAll('[data-foto]').forEach(inp => inp.onchange = async () => { const arq = inp.files[0]; if (!arq) return;
+      try { const u = await reduzirFoto(arq); fotosNovas[inp.dataset.foto] = u; tirar.delete(inp.dataset.foto); verFoto(inp.dataset.foto, u); } catch (e) { toast(e.message); } });
+    f.querySelectorAll('[data-tirar]').forEach(b => b.onclick = () => { tirar.add(b.dataset.tirar); delete fotosNovas[b.dataset.tirar]; verFoto(b.dataset.tirar, null); b.remove(); });
+    q('#avs').onclick = async () => {
+      const d = q('#avd').value; if (!d) return toast('Informe a data.');
+      let alt = numAv(q('#ava').value); if (alt && alt > 3) alt /= 100;
+      const dados = { data: d, peso: numAv(q('#avp').value), altura: alt, gordura: numAv(q('#avg').value), obs: q('#avo').value.trim(),
+        circ: Object.fromEntries(CIRCUNFERENCIAS.map(([k]) => [k, numAv(q('#c_' + k).value)]).filter(([, n]) => n !== null)) };
+      const reg = novo ? { id: uid(), alunoId: a.id, fotos: [], criado: new Date().toISOString() } : x;
+      try {
+        for (const [k, u] of Object.entries(fotosNovas)) await midiaSalvar(chaveFoto(reg.id, k), await deDataUrl(u));
+        for (const k of tirar) await midiaApagar(chaveFoto(reg.id, k));
+      } catch (e) { return toast('Não consegui guardar a foto: ' + (e.message || e)); }
+      Object.assign(reg, dados); reg.fotos = POSICOES_FOTO.map(p => p[0]).filter(k => (reg.fotos.includes(k) && !tirar.has(k)) || fotosNovas[k]);
+      if (novo) AC().avaliacoes.push(reg);
+      if (dados.peso) a.peso = String(dados.peso).replace('.', ','); if (dados.altura) a.altura = String(dados.altura).replace('.', ',');
+      salvar('acompanhamento', 'alunos'); fechar(); desenhar(); toast('Avaliação salva.');
+    };
+    q('#avx')?.addEventListener('click', () => confirmar('Apagar esta avaliação?', 'As medidas e as fotos desta avaliação serão apagadas.', 'Apagar', async () => {
+      for (const k of x.fotos || []) await midiaApagar(chaveFoto(x.id, k)).catch(() => {});
+      AC().avaliacoes = AC().avaliacoes.filter(y => y.id !== x.id); salvar('acompanhamento'); desenhar(); toast('Avaliação apagada.'); }));
+  });
+}
+async function pdfEvolucaoP(a) {
+  toast('Gerando o PDF…');
+  try {
+    await carregarPdf(); const av = avaliacoesDe(a.id), pri = av[0], ult = av[av.length - 1];
+    const fotosDe = async x => { const o = {}; for (const k of x.fotos || []) { const u = await dataUrlDe(chaveFoto(x.id, k)); if (u) o[k] = u; } return o; };
+    const doc = await pdfEvolucao({ jsPDF: window.jspdf.jsPDF, negocio: D.config.negocio || 'Personal', logo: D.config.logo, aluno: a.nome, avaliacoes: av, cor: [36, 72, 216],
+      fotos: { primeira: av.length > 1 ? await fotosDe(pri) : {}, ultima: await fotosDe(ult) } });
+    await salvarPdfDoc(doc, arqNome('Evolucao ' + a.nome), 'Evolução de ' + a.nome);
+  } catch (e) { erroPdf(e); }
+}
+function modalAnamneseP(a) {
+  const perg = AC().perguntas?.length ? AC().perguntas : ANAMNESE_EXTRAS_PADRAO, r = AC().anamneses[a.id] || {};
+  folha(`<h2>Anamnese</h2><p class="peq mudo" style="margin-top:-6px">${esc(a.nome)} · se alguma resposta do PAR-Q for "sim", peça liberação médica.</p>
+    <h3 class="ajh">PAR-Q</h3>${PARQ.map((p, i) => `<div style="margin:10px 0"><div class="peq">${i + 1}. ${esc(p)}</div><div class="seg" style="margin-top:6px">
+      <button class="${r.parq?.[i] === false ? 'on' : ''}" data-pq="${i}" data-v="nao">Não</button><button class="${r.parq?.[i] === true ? 'on' : ''}" data-pq="${i}" data-v="sim">Sim</button></div></div>`).join('')}
+    <h3 class="ajh">Outras informações</h3>${perg.map((p, i) => `<label for="ae${i}">${esc(p)}</label><textarea id="ae${i}" rows="2">${esc(r.extras?.[p] || '')}</textarea>`).join('')}
+    <p class="peq mudo">Para mudar estas perguntas: Mais → Meu negócio → Anamnese e termo.</p>
+    <div class="acoes"><button class="sec" data-fechar>Cancelar</button><button id="aes">Salvar</button></div>`, f => {
+    const parq = PARQ.map((_, i) => r.parq?.[i] ?? null);
+    f.querySelectorAll('[data-pq]').forEach(b => b.onclick = () => { const i = +b.dataset.pq; parq[i] = b.dataset.v === 'sim'; f.querySelectorAll(`[data-pq="${i}"]`).forEach(o => o.classList.toggle('on', o === b)); });
+    f.querySelector('#aes').onclick = () => { AC().anamneses[a.id] = { parq, extras: Object.fromEntries(perg.map((p, i) => [p, f.querySelector('#ae' + i).value.trim()])), em: new Date().toISOString() }; salvar('acompanhamento'); fechar(); desenhar(); toast('Anamnese salva.'); };
+  });
+}
+const textoTermoP = a => preencherTermo(AC().termo || TERMO_PADRAO, { nome: a.nome, cpf: a.cpf, negocio: D.config.negocio });
+function modalTermoP(a, forma) {
+  const texto = textoTermoP(a);
+  folha(`<h2>Termo de responsabilidade</h2><div class="termo-texto">${esc(texto).replace(/\n/g, '<br>')}</div>
+    ${forma === 'digital' ? '<p class="peq" style="margin:12px 0 4px"><b>Assinatura do aluno</b> (com o dedo):</p><canvas id="assin" class="quadro-assinatura"></canvas><button class="fan" id="limpar">Limpar assinatura</button>' : '<p class="peq mudo">O termo vai para o PDF para imprimir e o aluno assinar no papel. Quando voltar assinado, toque em "Voltou assinado" na ficha.</p>'}
+    <div class="acoes"><button class="sec" data-fechar>Cancelar</button><button id="tok">${forma === 'digital' ? 'Salvar assinatura' : 'Gerar PDF para imprimir'}</button></div>`, f => {
+    const quadro = forma === 'digital' ? quadroAssinatura(f.querySelector('#assin')) : null;
+    f.querySelector('#limpar')?.addEventListener('click', () => quadro.limpar());
+    f.querySelector('#tok').onclick = async () => {
+      if (quadro && quadro.vazio()) return toast('Peça para o aluno assinar no quadro.');
+      const t = { id: uid(), alunoId: a.id, forma, texto, criado: new Date().toISOString(), assinadoEm: quadro ? new Date().toISOString() : null, temAssin: !!quadro };
+      if (quadro) { try { await midiaSalvar(chaveAssin(t.id), await deDataUrl(quadro.png())); } catch (e) { return toast('Não consegui guardar a assinatura: ' + (e.message || e)); } }
+      AC().termos.push(t); salvar('acompanhamento'); fechar(); desenhar(); toast(quadro ? 'Termo assinado e guardado.' : 'Termo criado.');
+      if (!quadro) pdfTermoP(t);
+    };
+  });
+}
+async function pdfTermoP(t) {
+  try {
+    await carregarPdf(); const a = aluno(t.alunoId); const doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }), M = 20;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(11); const l = doc.splitTextToSize(latin(t.texto), 210 - 2 * M); doc.text(l, M, 25);
+    let y = 25 + l.length * 5.2 + 22; if (y > 250) { doc.addPage(); y = 40; }
+    if (t.temAssin) { const u = await dataUrlDe(chaveAssin(t.id)); if (u) { const tm = await tamanhoImg(u); const w = 70, h = tm ? w * tm.h / tm.w : 25; doc.addImage(u, 'PNG', 105 - w / 2, y - h, w, h); } }
+    doc.line(55, y, 155, y); doc.text(latin(a?.nome || ''), 105, y + 5, { align: 'center' });
+    if (t.temAssin && t.assinadoEm) { doc.setFontSize(8.5); doc.setTextColor(110); doc.text('Assinado no celular em ' + new Date(t.assinadoEm).toLocaleString('pt-BR'), 105, y + 10, { align: 'center' }); }
+    await salvarPdfDoc(doc, arqNome('Termo ' + (a?.nome || '')), 'Termo de responsabilidade');
+  } catch (e) { erroPdf(e); }
+}
+async function verTermoP(t) {
+  if (!t) return; const a = aluno(t.alunoId); const u = t.temAssin ? (await midiaLer(chaveAssin(t.id)))?.url : null;
+  folha(`<h2>Termo de responsabilidade</h2><div class="termo-texto">${esc(t.texto).replace(/\n/g, '<br>')}</div>
+    <div class="termo-assinatura">${u ? `<img src="${u}" alt="Assinatura">` : '<div style="height:40px"></div>'}<div>${esc(a?.nome || '')}</div>
+      ${t.assinadoEm && t.forma === 'digital' ? `<p class="peq mudo" style="margin:4px 0 0">Assinado no celular em ${new Date(t.assinadoEm).toLocaleString('pt-BR')}</p>` : ''}</div>
+    <div class="acoes"><button class="perigo" id="tx" style="margin-right:auto">Apagar</button><button class="sec" data-fechar>Fechar</button><button id="tpdf">PDF</button></div>`, f => {
+    f.querySelector('#tpdf').onclick = () => pdfTermoP(t);
+    f.querySelector('#tx').onclick = () => confirmar('Apagar este termo?', 'O termo e a assinatura serão apagados.', 'Apagar', async () => { if (t.temAssin) await midiaApagar(chaveAssin(t.id)).catch(() => {}); AC().termos = AC().termos.filter(x => x.id !== t.id); salvar('acompanhamento'); desenhar(); toast('Termo apagado.'); });
+  });
+}
+// ---------- horários fixos ----------
+const ordemGrade = (p, q) => (DIAS_SEM.findIndex(d => d[0] === p.dia) - DIAS_SEM.findIndex(d => d[0] === q.dia)) || p.hora.localeCompare(q.hora);
+const ocupados = (dia, hora) => AC().fixos.filter(f => f.dia === dia && f.hora === hora && aluno(f.alunoId)?.ativo !== false);
+function modalHorariosAlunoP(a) {
+  const meus = new Set(AC().fixos.filter(f => f.alunoId === a.id).map(f => f.dia + ' ' + f.hora));
+  const grade = [...AC().vagas].sort(ordemGrade);
+  if (!grade.length) return folha(`<h2>Horários fixos</h2><div class="vazio">Ainda não há horários na grade. Monte em Mais → Horários.</div><div class="acoes"><button class="sec" data-fechar>Fechar</button><button id="ir-grade">Montar a grade</button></div>`,
+    f => f.querySelector('#ir-grade').onclick = () => { abaMais = 'horarios'; ir('mais'); });
+  folha(`<h2>Horários fixos</h2><p class="peq mudo" style="margin-top:-6px">${esc(a.nome)} · marque os horários em que treina toda semana.</p>
+    ${DIAS_SEM.filter(([d]) => grade.some(g => g.dia === d)).map(([d, n]) => `<h3 class="ajh">${n}</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${grade.filter(g => g.dia === d).map(g => {
+      const ch = d + ' ' + g.hora, meu = meus.has(ch), oc = ocupados(d, g.hora).length, cheio = oc - (meu ? 1 : 0) >= g.vagas;
+      return `<label class="chip-horario ${cheio && !meu ? 'cheio' : ''}"><input type="checkbox" value="${ch}" ${meu ? 'checked' : ''} ${cheio && !meu ? 'disabled' : ''}> ${g.hora} <span class="peq mudo">${oc}/${g.vagas}</span></label>`; }).join('')}</div>`).join('')}
+    <div class="acoes"><button class="sec" data-fechar>Cancelar</button><button id="hs">Salvar</button></div>`, f => {
+    f.querySelector('#hs').onclick = () => {
+      const marc = [...f.querySelectorAll('input:checked')].map(i => i.value);
+      AC().fixos = AC().fixos.filter(x => x.alunoId !== a.id).concat(marc.map(v => { const [dia, hora] = v.split(' '); return { alunoId: a.id, dia, hora }; }));
+      salvar('acompanhamento'); fechar(); desenhar(); toast('Horários salvos.');
+    };
+  });
+}
+function cartaoHorariosHoje() {
+  const d = diaDe(hoje()), l = AC().vagas.filter(g => g.dia === d).sort(ordemGrade); if (!l.length) return '';
+  return `<div class="card"><h2>Horários fixos de hoje</h2>${l.map(g => { const al = ocupados(d, g.hora); return `<div class="item"><b class="num" style="min-width:50px">${g.hora}</b>
+    <div class="meio">${al.length ? al.map(f => `<a href="#" data-ficha="${f.alunoId}" class="etq" style="text-decoration:none">${esc(aluno(f.alunoId)?.nome || '')}</a>`).join(' ') : '<span class="peq mudo">Nenhum aluno fixo.</span>'}</div>
+    <span class="etq ${al.length >= g.vagas ? 'e-ne' : 'e-ok'}">${al.length}/${g.vagas}</span></div>`; }).join('')}</div>`;
+}
+function corpoHorarios() {
+  const grade = [...AC().vagas].sort(ordemGrade);
+  return `<div class="card"><h2>Grade de horários fixos</h2><p class="peq mudo" style="margin-top:0">Os horários em que você atende alunos fixos e quantas vagas cada um tem. Serve de lembrete: não manda mensagem.</p>
+    ${grade.length ? grade.map(g => `<div class="item"><div class="meio"><b>${nomeDia(g.dia)} ${g.hora}</b><span class="peq mudo">${ocupados(g.dia, g.hora).map(f => esc(aluno(f.alunoId)?.nome || '')).join(', ') || 'nenhum aluno'}</span></div>
+      <input type="number" min="1" value="${g.vagas}" data-hv="${g.dia} ${g.hora}" style="width:70px" aria-label="Vagas"><button class="fan" style="color:var(--perigo)" data-hx="${g.dia} ${g.hora}">Apagar</button></div>`).join('') : '<div class="vazio">Nenhum horário ainda.</div>'}</div>
+    <div class="card"><h2>Novo horário</h2><div class="seg" id="hdias">${DIAS_SEM.map(([d, n]) => `<button data-hd="${d}">${n}</button>`).join('')}</div>
+      <div class="col2"><div><label for="hh">Horário</label><input id="hh" type="time"></div><div><label for="hq">Vagas</label><input id="hq" type="number" min="1" value="1"></div></div>
+      <button id="hadd" style="width:100%;margin-top:12px">+ Adicionar</button></div>`;
+}
+function ligarHorarios(A) {
+  A.querySelectorAll('[data-hd]').forEach(b => b.onclick = () => b.classList.toggle('on'));
+  A.querySelector('#hadd').onclick = () => {
+    const dias_ = [...A.querySelectorAll('[data-hd].on')].map(b => b.dataset.hd), hora = A.querySelector('#hh').value, vg = parseInt(A.querySelector('#hq').value, 10);
+    if (!dias_.length) return toast('Marque pelo menos um dia.'); if (!hora) return toast('Informe o horário.'); if (!(vg > 0)) return toast('Informe as vagas.');
+    dias_.forEach(d => { const g = AC().vagas.find(x => x.dia === d && x.hora === hora); if (g) g.vagas = vg; else AC().vagas.push({ dia: d, hora, vagas: vg }); });
+    salvar('acompanhamento'); desenhar(); toast('Horário adicionado.');
+  };
+  A.querySelectorAll('[data-hv]').forEach(i => i.onchange = () => { const [d, h] = i.dataset.hv.split(' '), n = parseInt(i.value, 10), oc = ocupados(d, h).length;
+    if (!(n > 0)) return toast('Informe as vagas.'); if (n < oc) { toast(`Este horário já tem ${oc} aluno(s).`); return desenhar(); }
+    AC().vagas.find(x => x.dia === d && x.hora === h).vagas = n; salvar('acompanhamento'); toast('Vagas salvas.'); });
+  A.querySelectorAll('[data-hx]').forEach(b => b.onclick = () => { const [d, h] = b.dataset.hx.split(' ');
+    if (ocupados(d, h).length) return toast('Tire os alunos deste horário antes de apagar.');
+    AC().vagas = AC().vagas.filter(x => !(x.dia === d && x.hora === h)); AC().fixos = AC().fixos.filter(x => !(x.dia === d && x.hora === h)); salvar('acompanhamento'); desenhar(); });
+}
+// ---------- Pix na cobrança e PDF do recibo ----------
+const pixPronto = () => D.config.pix && D.config.pixCidade;
+const pixDe = (valor, id) => pixPronto() ? pixCopiaECola({ chave: D.config.pix, nome: D.config.pixNome || D.config.negocio, cidade: D.config.pixCidade, valor, txid: 'P' + String(id).replace(/[^A-Za-z0-9]/g, '').slice(0, 20) }) : null;
+function modalCobrancaPix(pid) {
+  const p = D.financeiro.pagamentos.find(x => x.id === pid); if (!p) return; const a = aluno(p.alunoId), pix = pixDe(p.valor, p.id);
+  const txt = `*Cobrança* — ${D.config.negocio || 'Personal'}\nOlá, ${primeiro(a?.nome)}! Segue o valor de ${brl(p.valor)}, referente a ${p.desc}${p.venc ? `, com vencimento em ${br(p.venc)}` : ''}.` + (pix ? `\n\nPague com Pix copia e cola:\n${pix}` : D.config.pix ? `\nChave Pix: ${D.config.pix}` : '') + '\nObrigado!';
+  const w = whats(a?.tel, txt);
+  folha(`<h2>Cobrança · ${brl(p.valor)}</h2><p class="mudo" style="margin:-6px 0 8px">${esc(a?.nome || '')} · ${esc(p.desc)}${p.venc ? ` · vence ${br(p.venc)}` : ''}</p>
+    ${pix ? `<div style="text-align:center"><img src="${qrDataURL(pix, 6)}" alt="QR Code Pix" class="pix-qr"></div><p class="peq mudo" style="text-align:center;margin:4px 0">O aluno abre o app do banco › Pix › Ler QR Code, ou usa o copia e cola:</p><div class="pix-codigo">${esc(pix)}</div>`
+      : `<div class="aviso">Para gerar o código QR, preencha a chave Pix, o nome e a cidade em Mais → Meu negócio.</div>`}
+    <div style="display:grid;gap:8px;margin-top:14px">${pix ? '<button class="sec" id="cpx">Copiar código Pix</button>' : ''}${w ? `<a class="bt whats" href="${w}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>` : ''}
+      <button class="sec" id="cpdf">PDF da cobrança</button>${pix ? '' : '<button class="sec" id="cfg">Ir para Meu negócio</button>'}<button class="sec" data-fechar>Fechar</button></div>`, f => {
+    f.querySelector('#cpx')?.addEventListener('click', () => copiar(pix));
+    f.querySelector('#cfg')?.addEventListener('click', () => { abaMais = 'negocio'; ir('mais'); });
+    f.querySelector('#cpdf').onclick = () => pdfReciboP(p, true);
+  });
+}
+async function pdfReciboP(p, cobranca) {
+  toast('Gerando o PDF…');
+  try {
+    await carregarPdf(); const a = aluno(p.alunoId), pix = cobranca ? pixDe(p.valor, p.id) : null;
+    const doc = await pdfRecibo({ jsPDF: window.jspdf.jsPDF, negocio: { nome: D.config.negocio || 'Personal', telefone: D.config.telefone }, logo: D.config.logo,
+      titulo: cobranca ? 'Cobrança' : 'Recibo', linhas: [[p.desc, brl(p.valor)]], total: brl(p.valor),
+      textoPrincipal: cobranca ? `Cobrança para ${a?.nome || 'aluno'} no valor de ${brl(p.valor)} (${porExtensoP(p.valor)}), referente a:` : `Recebi de ${a?.nome || 'aluno'} a quantia de ${brl(p.valor)} (${porExtensoP(p.valor)}), referente a:`,
+      rodape: cobranca ? (p.venc ? `Vencimento: ${br(p.venc)}.` : '') : `Pago em ${br(p.data)} · ${p.forma || ''}`, pix });
+    await salvarPdfDoc(doc, arqNome((cobranca ? 'Cobranca ' : 'Recibo ') + (a?.nome || '')), cobranca ? 'Cobrança' : 'Recibo');
+  } catch (e) { erroPdf(e); }
+}
+function porExtensoP(v) {
+  const u = ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'catorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
+  const dz = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'], ct = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos'];
+  const ate999 = n => { if (n === 100) return 'cem'; const c = Math.floor(n / 100), r = n % 100, p = []; if (c) p.push(ct[c]); if (r) p.push(r < 20 ? u[r] : dz[Math.floor(r / 10)] + (r % 10 ? ' e ' + u[r % 10] : '')); return p.join(' e '); };
+  const n = Math.round(Number(v) * 100), re = Math.floor(n / 100), ce = n % 100, partes = [];
+  if (re) { const mil = Math.floor(re / 1000), r = re % 1000, t = []; if (mil) t.push(mil === 1 ? 'mil' : ate999(mil) + ' mil'); if (r) t.push(ate999(r)); partes.push(t.join(r && (r < 100 || r % 100 === 0) ? ' e ' : ' ') + (re === 1 ? ' real' : ' reais')); }
+  if (ce) partes.push(ate999(ce) + (ce === 1 ? ' centavo' : ' centavos'));
+  return partes.join(' e ') || 'zero real';
+}
+function corpoTextosAcomp() {
+  return `<div class="card"><h2>Anamnese e termo</h2><label for="tperg" style="margin-top:0">Perguntas extras da anamnese <span class="peq mudo">(uma por linha; o PAR-Q vem sempre)</span></label>
+    <textarea id="tperg" rows="7">${esc((AC().perguntas?.length ? AC().perguntas : ANAMNESE_EXTRAS_PADRAO).join('\n'))}</textarea>
+    <label for="ttermo">Texto do termo de responsabilidade</label><textarea id="ttermo" rows="10">${esc(AC().termo || TERMO_PADRAO)}</textarea>
+    <p class="peq mudo" style="margin:4px 0 0">{nome}, {cpf}, {negocio} e {data} são trocados pelos dados do aluno e seus.</p>
+    <button id="tsal" style="width:100%;margin-top:12px">Salvar anamnese e termo</button></div>`;
+}
 
 
 desenhar();
